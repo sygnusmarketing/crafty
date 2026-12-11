@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Crafty</title>
+<script>(function(){var t="light";try{t=localStorage.getItem("crafty.theme")||JSON.parse(localStorage.getItem("cafe.ledger.v1")||"{}").theme||"light"}catch(e){}window.__th=t;document.documentElement.dataset.theme=t;new MutationObserver(function(){if(document.documentElement.dataset.theme!==window.__th)document.documentElement.dataset.theme=window.__th}).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]})})();</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#f4f6f5;--card:#fff;--ink:#17262b;--mute:#62747a;--line:#dbe3e1;--pri:#0f6b66;--priH:#0b5551;--onpri:#fff;--due:#b4410f;--dueBg:#fdeadd;--ok:#1d7a3e;--okBg:#dff3e5;--prog:#8a6a00;--progBg:#fbf0c6;--bad:#6b6f73;--badBg:#e6e8ea;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media not all{:root:not([data-theme="light"]){--bg:#101a1c;--card:#172427;--ink:#e6efee;--mute:#92a6a9;--line:#2a3c40;--pri:#35b3aa;--priH:#4cc6bd;--onpri:#06201f;--due:#ff9a62;--dueBg:#3a2415;--ok:#6fd48e;--okBg:#173a24;--prog:#f1cf5c;--progBg:#3a3110;--bad:#aab3b8;--badBg:#2a3236;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101a1c;--card:#172427;--ink:#e6efee;--mute:#92a6a9;--line:#2a3c40;--pri:#35b3aa;--priH:#4cc6bd;--onpri:#06201f;--due:#ff9a62;--dueBg:#3a2415;--ok:#6fd48e;--okBg:#173a24;--prog:#f1cf5c;--progBg:#3a3110;--bad:#aab3b8;--badBg:#2a3236;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 "Segoe UI",system-ui,-apple-system,"Noto Sans",Roboto,Arial,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:12px 20px;background:var(--card);border-bottom:1px solid var(--line)}
+h1{font-size:18px;margin:0;font-weight:700}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+main{max-width:1320px;margin:0 auto;padding:16px 20px 40px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+.stat b{display:block;font-size:22px}.stat span{color:var(--mute);font-size:13px}
+.stat.due b{color:var(--due)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:16px}
+.panel h2{font-size:15px;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+label{display:block;font-size:12px;color:var(--mute);margin-bottom:3px}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 9px}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--pri);outline-offset:1px}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;padding:7px 12px}
+button:hover{border-color:var(--pri)}
+button.pri{background:var(--pri);color:var(--onpri);border-color:var(--pri);font-weight:600}
+button.pri:hover{background:var(--priH)}
+button.sm{padding:3px 8px;font-size:13px}
+.alert{display:none;margin-top:12px;padding:10px 12px;border-radius:6px;background:var(--dueBg);color:var(--due);border:1px solid var(--due);align-items:center;justify-content:space-between;gap:10px}
+.alert.show{display:flex}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.bar .grow{flex:1;min-width:180px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border-radius:999px;padding:4px 12px;font-size:13px}
+.chip.on{background:var(--pri);color:var(--onpri);border-color:var(--pri)}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:900px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;font-size:14px}
+th{font-size:12px;color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right}
+td.who{white-space:normal;min-width:150px}td.who small{color:var(--mute);display:block}
+.tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600}
+.t-paid,.t-done{background:var(--okBg);color:var(--ok)}.t-due{background:var(--dueBg);color:var(--due)}
+.t-progress{background:var(--progBg);color:var(--prog)}.t-cancelled,.t-rejected{background:var(--badBg);color:var(--bad)}
+tr.dim td{opacity:.6}
+td select{width:auto;padding:3px 6px;font-size:13px}
+.empty{padding:26px;text-align:center;color:var(--mute)}
+#toasts{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));display:grid;gap:8px;z-index:20;max-width:360px}
+.toast{background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.toast.warn{background:var(--due);color:#fff}
+dialog{border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:18px;width:min(360px,92vw)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.row{display:flex;gap:8px;margin-top:12px;justify-content:flex-end}
+.note{color:var(--mute);font-size:12px;margin-top:6px}
+header{position:sticky;top:0;z-index:10;background:var(--pri);color:var(--onpri);border:0}
+header button{background:rgba(255,255,255,.16);color:inherit;border-color:rgba(255,255,255,.35)}
+header button:hover{background:rgba(255,255,255,.28)}
+#nav{display:flex;gap:4px;flex:1;margin-left:14px}
+#nav button{border:0;padding:8px 18px;font-weight:600;background:transparent}
+#nav button.on{background:var(--card);color:var(--pri)}
+.stat{border-top:3px solid var(--pri)}.stat.due{border-top-color:var(--due)}
+tr.rdue td:first-child{box-shadow:inset 4px 0 var(--due)}tr.rprog td:first-child{box-shadow:inset 4px 0 var(--prog)}
+.qt .chip{padding:3px 11px;background:var(--bg)}
+.cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.cc{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px}.cc b{font-size:15px}.cc .d{color:var(--due);font-weight:700;font-size:18px}.cc small{color:var(--mute);display:block}
+a.wa{color:var(--pri);font-weight:600;text-decoration:none;font-size:13px;margin-left:6px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px}
+.bars{display:flex;align-items:flex-end;gap:6px;height:150px;padding-top:18px}.bars div{flex:1;background:var(--pri);border-radius:4px 4px 0 0;min-height:2px;position:relative}.bars span{position:absolute;top:-15px;left:-4px;right:-4px;text-align:center;font-size:10px;color:var(--mute)}
+.lab{display:flex;gap:6px;margin-top:4px}.lab span{flex:1;text-align:center;font-size:10px;color:var(--mute)}
+.hb{display:grid;grid-template-columns:140px 1fr 80px;gap:8px;align-items:center;margin:6px 0;font-size:13px}.hb i{display:block;height:10px;background:var(--pri);border-radius:5px}
+:root{--pri:#cf5a00;--priH:#b04d00;--onpri:#fff}
+@media not all{:root:not([data-theme="light"]){--pri:#ff9d3d;--priH:#ffb366;--onpri:#2a1300}}
+:root[data-theme="dark"]{--pri:#ff9d3d;--priH:#ffb366;--onpri:#2a1300}
+body{font-family:Poppins,"Segoe UI",system-ui,sans-serif}
+h1{font:400 30px/1 Pacifico,cursive;letter-spacing:.5px}
+.panel h2{font-weight:600}.pos{color:var(--ok)}.neg{color:var(--due)}.hide input[type=number]{filter:blur(6px)}.hide .bars span{visibility:hidden}
+#auth{position:fixed;inset:0;z-index:50;background:var(--bg);display:none;align-items:center;justify-content:center;padding:20px}
+body.locked #auth{display:flex}body.locked header,body.locked main{display:none}
+.ab{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:26px;width:min(390px,100%)}.ab h1{color:var(--pri);margin-bottom:8px}.ab label{margin-top:10px}
+body.staff .adm{display:none!important}#toasts{z-index:60}label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#menu{position:absolute;right:0;top:calc(100% + 6px);z-index:30;min-width:240px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.25);padding:6px;display:flex;flex-direction:column;gap:2px}
+#menu[hidden]{display:none}
+#lkBody h3{font-size:13px;margin:12px 0 6px}.sw{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.swb{background:var(--bg);padding:6px 12px;border-radius:8px}.swb.on{outline:2px solid var(--pri);border-color:var(--pri)}
+.dot{width:30px;height:30px;border-radius:50%;border:2px solid var(--card);padding:0}.dot.on{outline:3px solid var(--ink)}
+.cu{display:inline-flex;gap:6px;align-items:center;margin:0 0 0 6px;font-size:13px;color:var(--ink)}.cu input{width:42px;height:30px;padding:0}
+header #menu button{background:transparent;color:var(--ink);border:0;text-align:left;padding:9px 12px;border-radius:6px;width:100%;display:flex;align-items:center;gap:8px;font-size:14px}
+header #menu button:hover{background:var(--bg)}
+header #menu #bOut{border-top:1px solid var(--line);border-radius:0 0 6px 6px;margin-top:4px;color:var(--due)}
+#rcBody table,#rcPrint table{min-width:0}#rcBody td,#rcBody th,#rcPrint td,#rcPrint th{white-space:normal}
+#rcPrint{display:none}@media print{html,body{background:#fff!important}body>*:not(#rcPrint){display:none!important}#rcPrint{display:block!important}@page{margin:6mm}}
+dialog.wide{width:min(660px,94vw)}
+.lg{display:grid;grid-template-columns:150px 110px 1fr;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Crafty</h1><nav id="nav"><button data-tab="ledger" class="on">Ledger</button><button data-tab="cust">Customers</button><button data-tab="inv">Invoice</button><button data-tab="cls">Day close</button><button data-tab="pl" class="adm">Profit &amp; loss</button><button data-tab="log" class="adm">History</button><button data-tab="stf" class="adm">Staff</button><button data-tab="rep" class="adm">Reports</button></nav>
+  <div class="tools">
+    <span id="who" style="font-size:13px;font-weight:600"></span><div id="mw" style="position:relative"><button id="bMenu" class="sm" aria-haspopup="true" aria-expanded="false">☰ Menu</button><div id="menu" hidden><button id="bEye" class="sm" aria-label="Hide or show money" style="display:inline-flex;align-items:center"></button><button id="bAlert" class="sm">Turn on alerts</button>
+    <button id="bExport" class="sm adm">Backup</button>
+    <button id="bCsv" class="sm adm">Excel (CSV)</button>
+    <button id="bImport" class="sm adm">Restore</button>
+    <button id="bShop" class="sm adm">Account</button><button id="bLink" class="sm adm">Auto-save to Drive folder</button>
+    <button id="bLook" class="sm">Appearance</button><button id="bTheme" class="sm">Dark / light mode</button><button id="bOut" class="sm">Sign out</button></div></div>
+    <input id="file" type="file" accept=".json,application/json" hidden>
+  </div>
+</header>
+<main>
+  <section class="stats" id="stats"></section>
+  <div id="tab-ledger">
+
+  <section class="panel">
+    <h2 id="formTitle">New job</h2>
+    <div class="grid">
+      <div><label for="fDate">Date</label><input id="fDate" type="date"></div>
+      <div><label for="fType">Job type</label><input id="fType" list="types" placeholder="Pick or type"></div>
+      <div><label for="fName">Customer name</label><input id="fName" autocomplete="off"></div>
+      <div><label for="fPhone">Phone</label><input id="fPhone" inputmode="tel" autocomplete="off"></div>
+      <div><label for="fAad">Aadhaar (optional)</label><input id="fAad" inputmode="numeric" maxlength="14"></div>
+      <div><label for="fQty">Quantity</label><input id="fQty" type="number" min="1" value="1"></div>
+      <div><label for="fAmt">Amount charged (₹)</label><input id="fAmt" type="number" min="0" step="any"></div>
+      <div><label for="fPaid">Paid by customer (₹)</label><input id="fPaid" type="number" min="0" step="any"></div>
+      <div><label for="fMode">Payment mode</label><select id="fMode"><option>Cash</option><option>Online</option></select></div>
+      <div><label for="fStatus">Work status</label><select id="fStatus"><option value="done">Done</option><option value="progress">In progress</option><option value="cancelled">Cancelled</option><option value="rejected">Rejected</option></select></div>
+      <div><label for="fBill">Bill type</label><input id="fBill" list="bills" placeholder="Optional"></div><div><label for="fBno">Bill / account no.</label><input id="fBno"></div><div><label for="fCost">My cost (₹, optional)</label><input id="fCost" type="number" min="0" step="any"></div><div><label for="fCF">Cost paid from</label><select id="fCF"><option>Online</option><option>Cash</option><option value="Stock">Stock (bought earlier)</option></select></div><div><label for="fDl">Deadline (optional)</label><input id="fDl" type="date"></div><div style="grid-column:span 2"><label for="fNote">Note</label><input id="fNote"></div>
+    </div>
+    <datalist id="types"></datalist><div id="qt" style="margin-top:10px"></div><div class="bar" style="margin:8px 0 0"><input id="newType" placeholder="Add new job type" style="width:190px"><button class="sm" id="addType">Add type</button><button class="sm" id="bCollect">Collect due payment</button></div><datalist id="bills"></datalist><div class="note">Tip: press N for a new job, / to search. Prices are remembered per job type.</div>
+    <div class="alert" id="dueAlert"><span id="dueMsg"></span><button class="sm" id="dueShow">Show dues</button></div>
+    <div class="row" style="justify-content:flex-start">
+      <button class="pri" id="bSave">Save job</button>
+      <button id="bCancel" hidden>Cancel edit</button><label style="display:inline-flex;gap:6px;align-items:center;margin:0 0 0 8px;font-size:13px;color:var(--ink)"><input type="checkbox" id="fRc" checked style="width:auto"> Show receipt after saving</label>
+      <span class="note" id="calc" style="align-self:center"></span>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="bar">
+      <input class="grow" id="q" placeholder="Search name, phone, job, note">
+      <select id="range" style="width:auto"><option value="today">Today</option><option value="7">Last 7 days</option><option value="month">This month</option><option value="all" selected>All time</option></select>
+    </div>
+    <div class="chips" id="chips" style="margin-bottom:10px"></div>
+    <div class="wrap"><table>
+      <thead><tr><th>Date</th><th>Job</th><th>Customer</th><th class="n">Amount</th><th class="n">Paid</th><th class="n">Due</th><th>Mode</th><th>Payment</th><th>Work status</th><th></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+    <div class="note" id="backupNote"></div>
+  </section></div>
+  <div id="tab-cust" hidden></div><div id="tab-pl" hidden></div><div id="tab-log" hidden></div><div id="tab-stf" hidden></div><div id="tab-cls" hidden></div><div id="tab-inv" hidden></div><div id="tab-rep" hidden></div>
+</main>
+
+<dialog id="payDlg">
+  <h2 style="margin:0 0 8px;font-size:16px" id="payTitle">Receive payment</h2>
+  <label for="payAmt">Amount (₹)</label><input id="payAmt" type="number" min="0" step="any">
+  <label for="payMode" style="margin-top:8px">Mode</label><select id="payMode"><option>Cash</option><option>Online</option></select>
+  <div class="row"><button id="payNo">Close</button><button class="pri" id="payOk">Save payment</button></div>
+</dialog>
+<dialog id="dueDlg" class="wide"><h2 style="margin:0 0 8px;font-size:17px">Unpaid bills found</h2><div id="dueBody"></div><div class="row"><button id="dueClose">Continue</button><button class="pri" id="dueCollect">Collect now</button></div></dialog>
+<dialog id="colDlg" class="wide"><h2 style="margin:0 0 8px;font-size:17px">Collect due payment</h2><input id="cSearch" placeholder="Search name, phone, amount, job type or bill no."><div style="display:flex;gap:10px;margin:8px 0"><div><label for="cDate">Payment date</label><input id="cDate" type="date"></div><div><label for="cMode">Mode</label><select id="cMode"><option>Cash</option><option>Online</option></select></div></div><div id="cList" style="max-height:50vh;overflow:auto"></div><div class="row"><button id="cClose">Close</button></div></dialog>
+<div id="auth"></div>
+<div id="rcPrint"></div><style id="pgs"></style>
+<dialog id="acDlg" class="wide"><h2 style="margin:0 0 8px;font-size:17px">Account (owner only)</h2><div style="max-height:66vh;overflow:auto;padding-right:6px"><h3 style="font-size:13px;margin:8px 0 6px">Shop profile (shown on invoices)</h3><div class="grid"><div><label for="acN">Shop name</label><input id="acN"></div><div><label for="acP">Shop phone</label><input id="acP"></div><div><label for="acE">Email</label><input id="acE"></div><div style="grid-column:span 2"><label for="acA">Address</label><input id="acA"></div><div><label for="acG">GSTIN / registration no.</label><input id="acG"></div><div><label for="acW">Website</label><input id="acW"></div><div><label for="acF">Facebook</label><input id="acF" placeholder="page name or link"></div><div><label for="acI">Instagram</label><input id="acI" placeholder="@handle"></div><div><label for="acY">YouTube</label><input id="acY"></div><div><label for="acWa">WhatsApp number</label><input id="acWa"></div><div style="grid-column:span 2"><label for="acM">Google Maps location link</label><input id="acM" placeholder="https://maps.app.goo.gl/..."></div><div style="grid-column:span 2"><label for="acFt">Footer message</label><input id="acFt" placeholder="Thank you! Visit again."></div></div><h3 style="font-size:13px;margin:14px 0 6px">Logo</h3><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div id="acLP"></div><input id="acL" type="file" accept="image/*" style="width:auto"><button class="sm" id="acLR">Remove logo</button></div><h3 style="font-size:13px;margin:14px 0 6px">Your details</h3><div class="grid"><div><label for="acOn">Your full name</label><input id="acOn"></div><div><label for="acOp">Your phone</label><input id="acOp" maxlength="10"></div></div></div><div class="row"><button id="acNo">Close</button><button class="pri" id="acOk">Save</button></div></dialog>
+<dialog id="lkDlg" class="wide"><h2 style="margin:0;font-size:17px">Appearance</h2><div id="lkBody"></div></dialog>
+<dialog id="opDlg"><h2 style="margin:0 0 6px;font-size:17px">Start the day</h2><p class="note" id="opH" style="margin:0 0 10px"></p><label for="opC">Cash in the drawer now (₹)</label><input id="opC" type="number" min="0" step="any"><label for="opO" style="margin-top:8px">Online / bank / wallet balance now (₹)</label><input id="opO" type="number" min="0" step="any"><div class="row"><button id="opOut">Sign out</button><button class="pri" id="opOk">Start day</button></div></dialog>
+<dialog id="rcDlg" class="wide"><div id="rcBody" style="background:#fff;border:1px solid var(--line);border-radius:6px;margin-bottom:10px;max-height:60vh;overflow:auto"></div><div class="row" style="justify-content:space-between;flex-wrap:wrap"><span class="note" style="max-width:260px">If Print does nothing in this view, use Download and open the file.</span><span style="display:flex;gap:8px"><button id="rcX">Close</button><button id="rcW">WhatsApp</button><button id="rcD">Download</button><button class="pri" id="rcP">Print</button></span></div></dialog>
+<dialog id="shDlg"><h2 style="margin:0 0 8px;font-size:16px">Shop details (shown on receipts)</h2><label for="shN">Shop name</label><input id="shN"><label for="shA" style="margin-top:8px">Address</label><input id="shA"><label for="shP" style="margin-top:8px">Phone</label><input id="shP"><label for="shG" style="margin-top:8px">GSTIN / registration no. (optional)</label><input id="shG"><label for="shF" style="margin-top:8px">Footer message</label><input id="shF" placeholder="Thank you! Visit again."><div class="row"><button id="shNo">Close</button><button class="pri" id="shOk">Save</button></div></dialog>
+<dialog id="cfDlg"><p id="cfT" style="margin:0 0 4px"></p><div class="row"><button id="cfNo">Cancel</button><button class="pri" id="cfYes">Yes, continue</button></div></dialog>
+<dialog id="pwDlg"><h2 style="margin:0 0 8px;font-size:16px">Set new password</h2><label for="pwV">New password</label><input id="pwV" type="password"><div class="row"><button id="pwNo">Close</button><button class="pri" id="pwOk">Save</button></div></dialog>
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+(function(){
+var KEY="cafe.ledger.v1", TYPES=["Recharge","Form fillup","Cash withdraw","AEPS withdrawal","Copy","Photo print","Colour print","Online payment","E-KYC","Balance inquiry","Playstore recharge","Electricity bill","Others"];
+var STAT={done:"Done",progress:"In progress",cancelled:"Cancelled",rejected:"Rejected"};
+var S={jobs:[],seq:1,lastBackup:0}, filter="all", editId=null, payId=null, handle=null, paidTouched=false;
+var $=function(i){return document.getElementById(i)};
+function load(){try{var r=localStorage.getItem(KEY);if(r){var d=JSON.parse(r);if(d&&d.jobs)S=d}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  if(handle){handle.createWritable().then(function(w){return w.write(JSON.stringify(S,null,1)).then(function(){return w.close()})}).catch(function(){toast("Could not write to the linked file. Use Backup instead.",1);handle=null})}}
+function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function fd(s){var p=s.split("-");return p[2]+"/"+p[1]+"/"+p[0]}
+function rr(n){return "₹"+(Math.round(n*100)/100).toLocaleString("en-IN")}function rs(n){return hide?"₹ ••••":rr(n)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function paid(j){return j.pays.reduce(function(a,p){return a+p.a},0)}
+function live(j){return j.status!=="cancelled"&&j.status!=="rejected"}
+function due(j){return live(j)?Math.max(0,j.amt-paid(j)):0}
+function toast(m,warn){var t=document.createElement("div");t.className="toast"+(warn?" warn":"");t.textContent=m;$("toasts").appendChild(t);setTimeout(function(){t.remove()},warn?9000:3500)}
+function notify(title,body){toast(title+" "+body,1);try{if("Notification" in window&&Notification.permission==="granted")new Notification(title,{body:body})}catch(e){}}
+function same(j,name,phone){name=(name||"").trim().toLowerCase();phone=(phone||"").trim();return (phone&&j.phone===phone)||(name&&j.name.trim().toLowerCase()===name)}
+function dueFor(name,phone,skip){return S.jobs.filter(function(j){return j.id!==skip&&due(j)>0&&same(j,name,phone)})}
+
+function stats(){var t=today(),col=0,cash=0,onl=0,tj=0,dt=0,dc={},pr=0;
+  S.jobs.forEach(function(j){if(j.date===t)tj++;if(j.status==="progress")pr++;var d=due(j);if(d>0){dt+=d;dc[(j.phone||j.name||j.id).toLowerCase()]=1}
+    j.pays.forEach(function(p){if(p.d===t){col+=p.a;if(p.m==="Online")onl+=p.a;else cash+=p.a}})});
+  $("stats").innerHTML='<div class="stat"><b>'+rs(col)+'</b><span>Collected today (cash '+rs(cash)+', online '+rs(onl)+')</span></div>'+
+  '<div class="stat due"><b>'+rs(dt)+'</b><span>Total due from '+Object.keys(dc).length+' customers</span></div>'+
+  '<div class="stat"><b>'+pr+'</b><span>Work in progress</span></div><div class="stat"><b>'+tj+'</b><span>Jobs today</span></div>'+(S.open&&S.open[today()]?(function(){var r=dayCalc(today());return '<div class="stat"><b>'+rs(r.eCash)+' · '+rs(r.eOnl)+'</b><span>Should have now: cash · online</span></div>'})():"")}
+
+function inRange(j){var r=$("range").value,t=today();if(r==="all")return true;if(r==="today")return j.date===t;if(r==="month")return j.date.slice(0,7)===t.slice(0,7);
+  var c=new Date();c.setDate(c.getDate()-6);var s=c.getFullYear()+"-"+String(c.getMonth()+1).padStart(2,"0")+"-"+String(c.getDate()).padStart(2,"0");return j.date>=s}
+function pay(j){if(!live(j))return["","—"];var d=due(j),p=paid(j);return d>0?["due",p>0?"Part paid, due "+rs(d):"Due "+rs(d)]:["paid","Paid"+(j.pays.length?" "+fd(j.pays[j.pays.length-1].d).slice(0,5):"")]}
+function render(){stats();
+  var q=$("q").value.trim().toLowerCase();
+  var base=S.jobs.filter(function(j){return inRange(j)&&(!q||[j.name,j.phone,j.type,j.note,j.aad,j.bill,j.bno,j.amt,due(j),j.by].join(" ").toLowerCase().indexOf(q)>-1)});
+  var F={all:function(){return true},due:function(j){return due(j)>0},progress:function(j){return j.status==="progress"},paid:function(j){return live(j)&&due(j)===0},cancelled:function(j){return !live(j)}};
+  var names={all:"All",due:"Due",progress:"In progress",paid:"Paid",cancelled:"Cancelled / rejected"};
+  $("chips").innerHTML=Object.keys(F).map(function(k){return '<button class="chip'+(k===filter?" on":"")+'" data-f="'+k+'">'+names[k]+" ("+base.filter(F[k]).length+")</button>"}).join("");
+  var list=base.filter(F[filter]).sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:b.id-a.id});
+  $("rows").innerHTML=list.length?list.map(function(j){var p=pay(j),d=due(j);
+    return '<tr class="'+(live(j)?(d?"rdue":j.status==="progress"?"rprog":""):"dim")+'"><td>'+fd(j.date)+'</td><td>'+esc(j.type)+(j.qty>1?" ×"+j.qty:"")+'</td><td class="who">'+esc(j.name||"—")+'<small>'+esc(j.phone)+(j.bill?" · "+esc(j.bill)+(j.bno?" #"+esc(j.bno):""):"")+(j.note?" · "+esc(j.note):"")+(j.dl&&j.status==="progress"?" · <b class='"+(j.dl<today()?"neg":"")+"'>deadline "+fd(j.dl).slice(0,5)+"</b>":"")+(j.by?" · by "+esc(j.by):"")+'</small></td><td class="n">'+rs(j.amt)+'</td><td class="n">'+rs(paid(j))+'</td><td class="n">'+(d?"<b style='color:var(--due)'>"+rs(d)+"</b>":"0")+'</td><td>'+esc(j.mode)+'</td><td><span class="tag t-'+p[0]+'">'+p[1]+'</span></td><td><select data-st="'+j.id+'">'+Object.keys(STAT).filter(function(k){return !(cur&&cur.role!=="admin")||k==="done"||k==="progress"||k===j.status}).map(function(k){return '<option value="'+k+'"'+(k===j.status?" selected":"")+'>'+STAT[k]+'</option>'}).join("")+'</select></td><td>'+(d?'<button class="sm pri" data-pay="'+j.id+'">Receive</button> ':"")+'<button class="sm" data-rc="'+j.id+'">Receipt</button> <button class="sm adm" data-edit="'+j.id+'">Edit</button> <button class="sm adm" data-del="'+j.id+'">Delete</button></td></tr>'}).join(""):'<tr><td colspan="10" class="empty">No jobs here yet. Add one above.</td></tr>';
+  var days=S.lastBackup?Math.floor((Date.now()-S.lastBackup)/864e5):null;
+  $("backupNote").textContent="Saved on this computer automatically. "+(handle?"Also saving to your linked file.":(days===null?"No backup yet — press Backup and keep the file in Google Drive.":"Last backup "+(days===0?"today":days+" day(s) ago")+"."))}
+
+function checkDue(){var d=dueFor($("fName").value,$("fPhone").value,editId);
+  if(d.length){var t=d.reduce(function(a,j){return a+due(j)},0);$("dueMsg").textContent="This customer has "+rs(t)+" pending from "+d.length+" earlier job(s).";$("dueAlert").classList.add("show")}else $("dueAlert").classList.remove("show")}
+function calc(){var a=+$("fAmt").value||0,p=+$("fPaid").value||0;$("calc").textContent=a?(a-p>0?"Due after saving: "+rs(a-p):(p>a?"Extra received: "+rs(p-a)+" (counts as income)":"Fully paid")):""}
+function reset(){editId=null;paidTouched=false;lastW="";costTouched=false;cfT=false;["fType","fName","fPhone","fAad","fAmt","fPaid","fNote","fBill","fBno","fCost","fDl"].forEach(function(i){$(i).value=""});$("fQty").value=1;$("fDate").value=today();$("fMode").value="Cash";$("fCF").value="Online";$("fStatus").value="done";
+  $("formTitle").textContent="New job";$("bSave").textContent="Save job";$("bCancel").hidden=true;$("dueAlert").classList.remove("show");calc()}
+function submit(){if(editId&&cur&&cur.role!=="admin")return toast("Only the owner can change entries.",1);if(!dayOpen())return;var tp=$("fType").value;if(!editId&&!cfT)$("fCF").value=cfDef(tp);if(isXf(tp)&&$("fCost").value==="")$("fCost").value=$("fAmt").value;var type=$("fType").value.trim(),amt=+$("fAmt").value;
+  if(!type){$("fType").focus();return toast("Choose a job type first.",1)}
+  if(!(amt>=0)||$("fAmt").value===""){$("fAmt").focus();return toast("Enter the amount charged.",1)}
+  var name=$("fName").value.trim(),phone=$("fPhone").value.trim(),pd=Math.max(0,+$("fPaid").value||0);if(!name){var ex=phone&&S.jobs.find(function(j){return j.phone===phone&&j.name&&!/^Walk-in/.test(j.name)});if(ex)name=ex.name;else{S.wseq=(S.wseq||0)+1;name="Walk-in W-"+String(S.wseq).padStart(4,"0")}}
+  var mode=$("fMode").value,date=$("fDate").value||today();
+  var prior=dueFor(name,phone,editId);
+  if(editId){var j=S.jobs.find(function(x){return x.id===editId});var diff=pd-paid(j);var old={amt:j.amt,type:j.type,name:j.name,status:j.status,cost:j.cost};
+    j.date=date;j.type=type;j.name=name;j.phone=phone;j.aad=$("fAad").value.trim();j.qty=+$("fQty").value||1;j.amt=amt;j.mode=mode;j.status=$("fStatus").value;j.note=$("fNote").value.trim();
+    j.bill=$("fBill").value.trim();j.bno=$("fBno").value.trim();j.dl=$("fDl").value;j.cf=$("fCF").value;j.cost=+$("fCost").value||0;var ch=[];if(old.amt!==amt)ch.push("Amount "+rs(old.amt)+" → "+rs(amt));if(diff)ch.push("Paid "+(diff>0?"+":"")+rs(diff));if(old.type!==type)ch.push("Job "+old.type+" → "+type);if(old.status!==j.status)ch.push("Status "+STAT[old.status]+" → "+STAT[j.status]);if(old.name!==name)ch.push("Name "+old.name+" → "+name);if((old.cost||0)!==j.cost)ch.push("Cost "+rs(old.cost||0)+" → "+rs(j.cost));if(diff)j.pays.push({d:today(),a:diff,m:mode});lg(j,"Edited",ch.join("; ")||"Details changed");toast("Job updated.")}
+  else{var n={id:S.seq++,date:date,type:type,name:name,phone:phone,aad:$("fAad").value.trim(),qty:+$("fQty").value||1,amt:amt,mode:mode,status:$("fStatus").value,note:$("fNote").value.trim(),pays:pd?[{d:date,a:pd,m:mode}]:[]};
+    S.jobs.push(n);n.rno=nextR();window._rc=$("fRc").checked?n.id:0;n.by=cur?cur.name:"";n.uid=cur?cur.id:0;n.bill=$("fBill").value.trim();n.bno=$("fBno").value.trim();n.cost=+$("fCost").value||0;n.dl=$("fDl").value;n.cf=$("fCF").value;lg(n,"Added",type+" · amount "+rs(amt)+", paid "+rs(pd)+(n.bill?" · "+n.bill+" "+n.bno:""));if(allTypes().indexOf(type)<0){S.types.push(type);drawTypes()}(S.prices=S.prices||{})[type]=amt/n.qty;
+    if(due(n)>0)notify("New due:",(name||"Customer")+" owes "+rs(due(n))+" for "+type+".");else toast("Job saved.");
+    if(prior.length)notify("Old dues:",(name||phone)+" still owes "+rs(prior.reduce(function(a,j){return a+due(j)},0))+" from earlier work.")}
+  save();reset();render();$("fType").focus();if(window._rc){var rj=S.jobs.find(function(x){return x.id===window._rc});window._rc=0;if(rj)openRc([rj])}}
+
+function startPay(id){var j=S.jobs.find(function(x){return x.id===id});payId=id;$("payTitle").textContent="Receive payment — "+(j.name||j.type);$("payAmt").value=due(j);$("payMode").value="Cash";$("payDlg").showModal();$("payAmt").select()}
+function savePay(){if(!dayOpen())return;var j=S.jobs.find(function(x){return x.id===payId});var a=Math.min(+$("payAmt").value||0,due(j));if(a<=0)return toast("Enter an amount.",1);
+  j.pays.push({d:today(),a:a,m:$("payMode").value});lg(j,"Payment","Received "+rs(a)+" ("+$("payMode").value+")"+(due(j)?", still due "+rs(due(j)):", bill cleared"));save();$("payDlg").close();render();toast(rs(a)+" received"+(due(j)?", "+rs(due(j))+" still due.":". Fully paid."))}
+
+function csv(L){var h=["Date","Job type","Customer","Phone","Aadhaar","Quantity","Amount","Paid","Due","Mode","Work status","Note","Bill type","Bill no","Our cost","Profit"];
+  var q=function(v){v=String(v==null?"":v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  return "\ufeff"+[h.join(",")].concat((L||S.jobs).slice().sort(function(a,b){return a.date<b.date?-1:1}).map(function(j){return [fd(j.date),j.type,j.name,j.phone,j.aad?"XXXX-XXXX-"+j.aad.replace(/\D/g,"").slice(-4):"",j.qty,j.amt,paid(j),due(j),j.mode,STAT[j.status],j.note,j.bill,j.bno,j.cost||0,live(j)?paid(j)-(j.cost||0):0].map(q).join(",")})).join("\r\n")}
+function download(name,text,type){var blob=new Blob([text],{type:type});
+  var fallback=function(){var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove()};
+  try{claude.use("downloads").then(function(d){if(!d)return fallback();return d.save({filename:name,data:blob}).catch(function(e){if(!e||e.code!=="declined")fallback()})}).catch(fallback)}catch(e){fallback()}}
+
+document.addEventListener("click",function(e){var t=e.target.closest("button");if(!t)return;
+  if(t.dataset.f){filter=t.dataset.f;render()}
+  else if(t.dataset.pay)startPay(+t.dataset.pay);
+  else if(t.dataset.edit){var j=S.jobs.find(function(x){return x.id===+t.dataset.edit});editId=j.id;
+    $("fDate").value=j.date;$("fType").value=j.type;$("fName").value=j.name;$("fPhone").value=j.phone;$("fAad").value=j.aad||"";$("fQty").value=j.qty;$("fAmt").value=j.amt;$("fPaid").value=paid(j);paidTouched=true;costTouched=true;cfT=true;$("fMode").value=j.mode;$("fStatus").value=j.status;$("fNote").value=j.note;$("fBill").value=j.bill||"";$("fBno").value=j.bno||"";$("fCost").value=j.cost||"";$("fDl").value=j.dl||"";$("fCF").value=j.cf||(/withdraw|aeps/i.test(j.type)?"Cash":"Online");
+    $("formTitle").textContent="Edit job";$("bSave").textContent="Update job";$("bCancel").hidden=false;calc();checkDue();window.scrollTo({top:0,behavior:"smooth"})}
+  else if(t.dataset.del){if(cur&&cur.role!=="admin")return;if(t.dataset.arm){var dj=S.jobs.find(function(x){return x.id===+t.dataset.del});if(dj)lg(dj,"Deleted",dj.type+" "+rs(dj.amt));S.jobs=S.jobs.filter(function(x){return x.id!==+t.dataset.del});save();render();toast("Job deleted.")}else{t.dataset.arm=1;t.textContent="Sure?";setTimeout(function(){t.dataset.arm="";t.textContent="Delete"},3000)}}
+});
+document.addEventListener("change",function(e){var s=e.target.dataset&&e.target.dataset.st;if(s){var j=S.jobs.find(function(x){return x.id===+s});lg(j,"Status",STAT[j.status]+" → "+STAT[e.target.value]);j.status=e.target.value;save();render();toast("Marked "+STAT[j.status].toLowerCase()+".")}});
+$("bSave").onclick=submit;$("bCancel").onclick=reset;
+document.querySelectorAll(".grid input,.grid select").forEach(function(el){el.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();submit()}})});
+["fName","fPhone"].forEach(function(i){$(i).addEventListener("input",checkDue)});
+$("fAmt").addEventListener("input",function(){if(!paidTouched&&!editId)$("fPaid").value=$("fAmt").value;calc()});
+$("fPaid").addEventListener("input",function(){paidTouched=true;calc()});
+$("dueShow").onclick=function(){filter="due";$("range").value="all";$("q").value=$("fPhone").value||$("fName").value;render()};
+$("q").addEventListener("input",render);$("range").addEventListener("change",render);
+$("payOk").onclick=savePay;$("payNo").onclick=function(){$("payDlg").close()};
+$("payAmt").addEventListener("keydown",function(e){if(e.key==="Enter")savePay()});
+$("bAlert").onclick=function(){try{Notification.requestPermission().then(function(p){toast(p==="granted"?"Desktop alerts are on.":"Alerts stay inside the app (browser blocked desktop alerts).")})}catch(e){toast("Alerts stay inside the app.")}};
+$("bExport").onclick=function(){S.lastBackup=Date.now();save();download("cafe-backup-"+today()+".json",JSON.stringify(S,null,1),"application/json");render()};
+$("bCsv").onclick=function(){download("cafe-ledger-"+today()+".csv",csv(),"text/csv")};
+$("bImport").onclick=function(){$("file").click()};
+$("file").onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(!d.jobs)throw 0;ask("Replace the current ledger with this backup ("+d.jobs.length+" jobs)?",function(){S=d;S.close=S.close||{};S.open=S.open||{};S.xf=S.xf||[];S.users=S.users||[];S.log=S.log||[];S.types=S.types||[];S.exp=S.exp||[];save();render();toast("Backup restored.");if(!cur||!S.users.some(function(u){return u.id===cur.id}))gate()})}catch(e){toast("That file is not a valid backup.",1)}};r.readAsText(f);this.value=""};
+$("bLink").onclick=function(){if(!window.showSaveFilePicker)return toast("This browser cannot auto-save to a folder. Use Backup and save the file in your Google Drive folder.",1);
+  window.showSaveFilePicker({suggestedName:"cafe-ledger.json",types:[{accept:{"application/json":[".json"]}}]}).then(function(h){handle=h;save();render();toast("Linked. Every change now saves to that file — choose a Google Drive folder to sync it to the cloud.")}).catch(function(e){if(e&&e.name!=="AbortError")toast("This view blocked file access. Use Backup instead.",1)})};
+$("bTheme").onclick=function(){setTh(document.documentElement.dataset.theme==="dark"?"light":"dark")};
+
+$("types").innerHTML=TYPES.map(function(t){return "<option value='"+t+"'>"}).join("");
+var tab="ledger";
+$("qt").className="chips qt";
+function allTypes(){return TYPES.concat((S.types||[]).filter(function(t){return TYPES.indexOf(t)<0}))}
+function drawTypes(){var a=allTypes();$("qt").innerHTML=a.map(function(t){return '<button class="chip" data-type="'+esc(t)+'">'+esc(t)+'</button>'}).join("");$("types").innerHTML=a.map(function(t){return '<option value="'+esc(t)+'">'}).join("")}
+$("bills").innerHTML=["Electricity","EMI","Loan","Recharge","Water","Gas","Insurance","Mobile postpaid","DTH","Broadband","Credit card","Other"].map(function(t){return '<option value="'+t+'">'}).join("");
+function lg(j,act,txt){S.log.unshift({t:Date.now(),by:cur?cur.name:"",id:j?j.id:0,who:j?(j.name||j.phone||""):"",act:act,txt:txt});if(S.log.length>2000)S.log.length=2000}
+function price(){return (S.prices||{})[$("fType").value.trim()]}
+function applyPrice(){if(!cfT)$("fCF").value=cfDef($("fType").value);var p=price();if(p&&!editId&&$("fAmt").value===""){$("fAmt").value=p*(+$("fQty").value||1);if(!paidTouched)$("fPaid").value=$("fAmt").value;calc()}}
+$("fType").addEventListener("change",applyPrice);
+$("fQty").addEventListener("input",function(){var p=price();if(p&&!editId&&!paidTouched){$("fAmt").value=p*(+$("fQty").value||1);$("fPaid").value=$("fAmt").value;calc()}});
+function showTab(t){if(cur&&cur.role!=="admin"&&["pl","log","rep","stf"].indexOf(t)>-1)t="ledger";tab=t;["ledger","cust","inv","cls","pl","log","stf","rep"].forEach(function(k){$("tab-"+k).hidden=k!==t});document.querySelectorAll("#nav button").forEach(function(b){b.classList.toggle("on",b.dataset.tab===t)});extra()}
+function extra(){if(tab==="cust")cust();if(tab==="rep")rep();if(tab==="pl")pl();if(tab==="log")logv();if(tab==="stf")stf();if(tab==="cls")cls();if(tab==="inv")invt()}
+var _r=render;render=function(){_r();extra()};
+function cust(){var m={};S.jobs.forEach(function(j){var k=(j.phone||j.name||"").trim().toLowerCase();if(!k)return;var c=m[k]||(m[k]={name:j.name,phone:j.phone,n:0,bill:0,due:0,last:""});c.n++;if(live(j))c.bill+=j.amt;c.due+=due(j);if(j.date>c.last)c.last=j.date;if(j.name)c.name=j.name;if(j.phone)c.phone=j.phone});
+ var a=Object.keys(m).map(function(k){return m[k]}).sort(function(x,y){return y.due-x.due||(y.last>x.last?1:-1)});
+ $("tab-cust").innerHTML='<section class="panel"><h2>Customers ('+a.length+')</h2><input id="cq" placeholder="Search customers" style="max-width:320px;margin-bottom:12px"><div class="cg">'+(a.map(function(c){var ph=(c.phone||"").replace(/\D/g,"").slice(-10),key=c.phone||c.name;
+  return '<div class="cc" data-s="'+esc((c.name+" "+c.phone).toLowerCase())+'"><b>'+esc(c.name||c.phone)+'</b><small>'+esc(c.phone)+'</small><small>'+c.n+' jobs · billed '+rs(c.bill)+' · last visit '+fd(c.last)+'</small><div style="margin-top:8px">'+(c.due>0?'<span class="d">Due '+rs(c.due)+'</span> ':'<span class="tag t-paid">No dues</span> ')+'<button class="sm" data-view="'+esc(key)+'">View jobs</button> <button class="sm" data-stm="'+esc(key)+'">Statement</button>'+(c.due>0&&ph.length===10?'<a class="wa" target="_blank" rel="noopener" href="https://wa.me/91'+ph+'?text='+encodeURIComponent('Hello '+(c.name||'')+', a reminder that '+rr(c.due)+' is pending at our cyber cafe. Thank you.')+'">WhatsApp reminder</a>':'')+'</div></div>'}).join("")||'<div class="empty">Customers appear here once you save jobs with a name or phone.</div>')+'</div></section>';
+ $("cq").oninput=function(){var q=this.value.toLowerCase();document.querySelectorAll(".cc").forEach(function(c){c.hidden=c.dataset.s.indexOf(q)<0})}}
+function rep(){var t=today(),mo=t.slice(0,7),days=[],i,pay={},tp={},tc=0,to=0,mc=0,mo2=0,tj=0;
+ for(i=13;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);days.push(d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"))}
+ S.jobs.forEach(function(j){if(j.date===t)tj++;j.pays.forEach(function(p){pay[p.d]=(pay[p.d]||0)+p.a;if(p.d===t){if(p.m==="Online")to+=p.a;else tc+=p.a}if(p.d.slice(0,7)===mo){if(p.m==="Online")mo2+=p.a;else mc+=p.a}});if(live(j)&&j.date.slice(0,7)===mo){var o=tp[j.type]||(tp[j.type]={a:0,n:0});o.a+=j.amt;o.n+=j.qty}});
+ var mx=Math.max.apply(null,days.map(function(d){return pay[d]||0}).concat([1])),tl=Object.keys(tp).sort(function(a,b){return tp[b].a-tp[a].a}),tm=Math.max.apply(null,tl.map(function(k){return tp[k].a}).concat([1]));
+ var dt=S.jobs.reduce(function(a,j){return a+due(j)},0),pr=S.jobs.filter(function(j){return j.status==="progress"}).length;
+ var sum="Cyber Cafe closing — "+fd(t)+"\nJobs today: "+tj+"\nCollected today: "+rs(tc+to)+" (cash "+rs(tc)+", online "+rs(to)+")\nThis month: "+rs(mc+mo2)+" (cash "+rs(mc)+", online "+rs(mo2)+")\nTotal pending dues: "+rs(dt)+"\nWork in progress: "+pr;
+ $("tab-rep").innerHTML='<div class="two"><section class="panel"><h2>Money collected, last 14 days</h2><div class="bars">'+days.map(function(d){return '<div style="height:'+Math.round((pay[d]||0)/mx*100)+'%"><span>'+(pay[d]?Math.round(pay[d]):"")+'</span></div>'}).join("")+'</div><div class="lab">'+days.map(function(d){return '<span>'+d.slice(8)+'</span>'}).join("")+'</div></section><section class="panel"><h2>This month by job type</h2>'+(tl.map(function(k){return '<div class="hb"><span>'+esc(k)+' ('+tp[k].n+')</span><i style="width:'+Math.round(tp[k].a/tm*100)+'%"></i><b>'+rs(tp[k].a)+'</b></div>'}).join("")||'<div class="empty">No jobs this month yet.</div>')+'</section></div><section class="panel"><h2>Closing summary</h2><pre id="sum" style="white-space:pre-wrap;margin:0 0 10px;font:inherit">'+esc(sum)+'</pre><button class="pri" id="bCopy">Copy summary</button></section>'}
+document.addEventListener("click",function(e){var t=e.target.closest("button");if(!t)return;
+ if(t.dataset.tab)showTab(t.dataset.tab);
+ else if(t.dataset.type!==undefined){$("fType").value=t.dataset.type;applyPrice();$("fName").focus()}
+ else if(t.dataset.view){filter="all";$("range").value="all";$("q").value=t.dataset.view;showTab("ledger");render()}
+ else if(t.id==="bCopy"){try{navigator.clipboard.writeText($("sum").textContent).then(function(){toast("Summary copied.")},function(){toast("Select the text and copy it.",1)})}catch(x){toast("Select the text and copy it.",1)}}});
+document.addEventListener("keydown",function(e){if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.ctrlKey||e.metaKey)return;if(e.key==="n"){e.preventDefault();showTab("ledger");$("fType").focus()}else if(e.key==="/"){e.preventDefault();showTab("ledger");$("q").focus()}});
+var lastW="",pf="",pt="";
+function warn(){var n=$("fName").value,p=$("fPhone").value,k=(p||n).trim().toLowerCase();if(!k||k===lastW)return;lastW=k;
+ var all=S.jobs.filter(function(j){return j.id!==editId&&same(j,n,p)}),d=all.filter(function(j){return due(j)>0});if(!all.length)return;
+ if(!d.length){toast("Returning customer: "+all.length+" earlier job(s), no dues.");return}
+ var s=d.reduce(function(a,j){return a+due(j)},0);
+ $("dueBody").innerHTML='<p style="margin:0 0 8px"><b>'+esc(n||p)+'</b> is a returning customer ('+all.length+' earlier jobs) and owes <b style="color:var(--due)">'+rs(s)+'</b>:</p>'+d.map(function(j){return '<div class="lg" style="grid-template-columns:90px 1fr auto"><span>'+fd(j.date)+'</span><span>'+esc(j.type)+(j.bill?" · "+esc(j.bill)+(j.bno?" #"+esc(j.bno):""):"")+'<br><small style="color:var(--mute)">billed '+rs(j.amt)+', paid '+rs(paid(j))+'</small></span><b style="color:var(--due)">'+rs(due(j))+'</b></div>'}).join("");
+ try{notify("Unpaid bills:",(n||p)+" owes "+rs(s));$("dueDlg").showModal()}catch(e){}}
+$("fName").addEventListener("change",warn);$("fPhone").addEventListener("change",warn);
+$("dueClose").onclick=function(){$("dueDlg").close()};
+$("dueCollect").onclick=function(){$("dueDlg").close();openCollect($("fPhone").value||$("fName").value)};
+function openCollect(q){$("cDate").value=today();$("cSearch").value=q||"";cList();$("colDlg").showModal()}
+function cList(){var q=$("cSearch").value.trim().toLowerCase();var a=S.jobs.filter(function(j){return due(j)>0&&(!q||[j.name,j.phone,j.type,j.bill,j.bno,due(j),j.amt,j.note].join(" ").toLowerCase().indexOf(q)>-1)}).sort(function(a,b){return a.date<b.date?-1:1}).slice(0,30);
+ $("cList").innerHTML=a.length?a.map(function(j){return '<div class="lg" style="grid-template-columns:1fr auto"><span><b>'+esc(j.name||j.phone||"—")+'</b> · '+esc(j.type)+(j.bill?" · "+esc(j.bill)+(j.bno?" #"+esc(j.bno):""):"")+'<br><small style="color:var(--mute)">'+fd(j.date)+' · '+esc(j.phone)+' · billed '+rs(j.amt)+'</small></span><span><b style="color:var(--due)">'+rs(due(j))+'</b> <button class="sm pri" data-clr="'+j.id+'">Mark paid</button></span></div>'}).join(""):'<div class="empty">No unpaid bills match.</div>'}
+$("cSearch").addEventListener("input",cList);$("bCollect").onclick=function(){openCollect("")};$("cClose").onclick=function(){$("colDlg").close()};
+$("addType").onclick=function(){var v=$("newType").value.trim();if(!v)return;if(allTypes().some(function(t){return t.toLowerCase()===v.toLowerCase()}))return toast("That job type already exists.",1);S.types.push(v);save();drawTypes();$("newType").value="";toast("Job type added.")};
+function logv(){$("tab-log").innerHTML='<section class="panel"><h2>Change history</h2><input id="lq" placeholder="Search history" style="max-width:320px;margin-bottom:10px"><div id="lbox">'+(S.log.slice(0,400).map(function(l){return '<div class="lg" data-s="'+esc((l.act+" "+l.who+" "+l.txt).toLowerCase())+'"><span>'+new Date(l.t).toLocaleString("en-IN")+'</span><b>'+esc(l.act)+'</b><span>'+(l.by?"["+esc(l.by)+"] ":"")+esc(l.who)+(l.who?" — ":"")+esc(l.txt)+'</span></div>'}).join("")||'<div class="empty">Every add, edit, payment and delete is recorded here.</div>')+'</div></section>';
+ $("lq").oninput=function(){var q=this.value.toLowerCase();document.querySelectorAll("#lbox .lg").forEach(function(r){r.hidden=r.dataset.s.indexOf(q)<0})}}
+function ago(n){var d=new Date();d.setDate(d.getDate()-n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function pl(){var t=today();if(!pf)pf=t.slice(0,8)+"01";if(!pt)pt=t;
+ var js=S.jobs.filter(function(j){return j.date>=pf&&j.date<=pt}),ex=S.exp.filter(function(e){return e.d>=pf&&e.d<=pt}),bill=0,pd=0,du=0,cost=0,m={};
+ js.forEach(function(j){var k=(j.phone||j.name||"walk-in").toLowerCase(),c=m[k]||(m[k]={n:j.name||j.phone||"Walk-in",ph:j.phone||"",j:0,b:0,p:0,d:0,pr:0});c.j++;if(j.name)c.n=j.name;if(live(j)){bill+=j.amt;cost+=j.cost||0;c.b+=j.amt;c.pr+=paid(j)-(j.cost||0);du+=due(j);c.d+=due(j);pd+=paid(j);c.p+=paid(j)}});
+ var te=ex.reduce(function(a,e){return a+e.a},0),pr=pd-cost,a=Object.keys(m).map(function(k){return m[k]}).sort(function(x,y){return y.b-x.b});
+ function card(l,v,c){return '<div class="stat"><b class="'+(c||"")+'">'+v+'</b><span>'+l+'</span></div>'}
+ $("tab-pl").innerHTML='<section class="panel"><h2>Date to date report</h2><div class="bar"><div><label for="pf">From</label><input id="pf" type="date" value="'+pf+'"></div><div><label for="pt">To</label><input id="pt" type="date" value="'+pt+'"></div><button class="sm" data-q="0">Today</button><button class="sm" data-q="6">Last 7 days</button><button class="sm" data-q="m">This month</button><button class="sm pri" data-dl="1">Download CSV</button></div>'+
+ '<div class="stats" style="margin:12px 0">'+card("Billed (done work)",rs(bill))+card("Collected",rs(pd))+card("Still due",rs(du),"neg")+card("My cost",rs(cost))+card(pr>=0?"Profit (collected − my cost)":"Loss (collected − my cost)",rs(Math.abs(pr)),pr>=0?"pos":"neg")+card("Expenses",rs(te))+card(pr-te>=0?"Net after expenses":"Net loss after expenses",rs(Math.abs(pr-te)),pr-te>=0?"pos":"neg")+'</div><div class="wrap"><table style="min-width:700px"><thead><tr><th>Customer</th><th>Phone</th><th class="n">Jobs</th><th class="n">Billed</th><th class="n">Paid</th><th class="n">Due</th><th class="n">Profit</th></tr></thead><tbody>'+(a.map(function(c){return '<tr><td>'+esc(c.n)+'</td><td>'+esc(c.ph)+'</td><td class="n">'+c.j+'</td><td class="n">'+rs(c.b)+'</td><td class="n">'+rs(c.p)+'</td><td class="n">'+rs(c.d)+'</td><td class="n">'+rs(c.pr)+'</td></tr>'}).join("")||'<tr><td colspan="7" class="empty">No jobs in this period.</td></tr>')+'</tbody></table></div><div class="note">Profit = amount paid by customer − my cost. Expenses are subtracted separately to give the net result.</div></section>'+
+ '<section class="panel"><h2>Expenses (rent, power, salary, paper, ink)</h2><div class="bar"><input id="exD" type="date" value="'+t+'" style="width:auto"><input id="exL" placeholder="What for?" style="width:220px"><input id="exA" type="number" min="0" placeholder="₹" style="width:110px"><button class="pri" id="addExp">Add expense</button></div>'+(ex.map(function(e){return '<div class="lg" style="grid-template-columns:100px 1fr 90px 60px"><span>'+fd(e.d)+'</span><span>'+esc(e.l)+'</span><b>'+rs(e.a)+'</b><button class="sm" data-xd="'+e.id+'">Remove</button></div>'}).join("")||'<div class="note">No expenses in this period.</div>')+'</section>'}
+document.addEventListener("change",function(e){if(e.target.id==="pf"){pf=e.target.value;pl()}else if(e.target.id==="pt"){pt=e.target.value;pl()}});
+document.addEventListener("click",function(e){var t=e.target.closest("button");if(!t)return;
+ if(t.dataset.q!==undefined){pt=today();pf=t.dataset.q==="m"?pt.slice(0,8)+"01":ago(+t.dataset.q);pl()}
+ else if(t.dataset.dl){download("crafty-"+pf+"-to-"+pt+".csv",csv(S.jobs.filter(function(j){return j.date>=pf&&j.date<=pt})),"text/csv")}
+ else if(t.id==="addExp"){var a=+$("exA").value,l=$("exL").value.trim();if(!(a>0)||!l)return toast("Enter what it was for and the amount.",1);S.exp.push({id:S.seq++,d:$("exD").value||today(),l:l,a:a});lg(null,"Expense",l+" "+rs(a));save();pl();toast("Expense added.")}
+ else if(t.dataset.xd){S.exp=S.exp.filter(function(x){return x.id!==+t.dataset.xd});lg(null,"Expense removed","");save();pl()}
+ else if(t.dataset.clr){if(!dayOpen())return;var j=S.jobs.find(function(x){return x.id===+t.dataset.clr}),amt=due(j),dt=$("cDate").value||today(),md=$("cMode").value;j.pays.push({d:dt,a:amt,m:md});lg(j,"Due cleared","Paid "+rs(amt)+" on "+fd(dt)+" ("+md+")");save();render();cList();toast("Bill marked paid.")}});
+var hide=false,EY='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>',EX='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.9 10.9 0 0 1 12 20C5 20 1 12 1 12a18.6 18.6 0 0 1 5.06-5.94M9.9 4.24A9.1 9.1 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19M14.12 14.12a3 3 0 1 1-4.24-4.24"/><path d="M1 1l22 22"/></svg>';
+var cur=null,pwId=0;
+function H(s,p){return crypto.subtle.digest("SHA-256",new TextEncoder().encode(s+":"+p)).then(function(r){return Array.from(new Uint8Array(r)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")})}
+function rnd(n){var a=new Uint8Array(n),o="";crypto.getRandomValues(a);a.forEach(function(x){o+="ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[x%32]});return o}
+function ab(h){$("auth").innerHTML='<div class="ab"><h1>Crafty</h1>'+h+'</div>'}
+function enter(u){cur=u;try{sessionStorage.setItem("crafty.sess",u.id)}catch(e){}document.body.classList.remove("locked");document.body.classList.toggle("staff",u.role!=="admin");$("who").textContent=u.name+" · "+(u.role==="admin"?"Owner":u.pos||"Staff");lg(null,"Sign in",u.name);save();showTab("ledger");render();var pe=S.jobs.filter(function(j){return due(j)>0}).length;if(pe)toast("Pending dues on "+pe+" job(s).",1);var od=S.jobs.filter(function(j){return j.status==="progress"&&j.dl&&j.dl<=today()}).length;if(od)toast(od+" job(s) in progress are due today or overdue.",1);if(u.role==="admin"&&(!S.lastBackup||Date.now()-S.lastBackup>3*864e5))toast("Backup reminder: click Backup and keep the file in Google Drive.",1);bump();if(!S.open[today()])openDay()}
+function gate(){cur=null;try{sessionStorage.removeItem("crafty.sess")}catch(e){}document.body.classList.add("locked");if(!S.users.length){signup();return}
+ if(!S.users.length){ab('<p class="note">First time setup: create the super admin (shop owner) login.</p><label>Your name</label><input id="aN"><label>Password (6+ characters)</label><input id="aP" type="password"><label>Repeat password</label><input id="aQ" type="password"><div class="row"><button class="pri" id="aGo">Create admin login</button></div>');
+  $("aGo").onclick=function(){var n=$("aN").value.trim(),p=$("aP").value;if(!n||p.length<6||p!==$("aQ").value)return toast("Enter your name and the same password twice (6+ characters).",1);var s=rnd(8),rc=rnd(12),r2=rnd(8);H(s,p).then(function(h){return H(r2,rc).then(function(r){var u={id:S.seq++,name:n,role:"admin",salt:s,hash:h};S.users.push(u);S.rs=r2;S.rh=r;save();ab('<p><b>Recovery code</b>: write it down. It is shown only once and is the only way to reset a forgotten admin password.</p><p style="font:600 22px monospace;letter-spacing:2px;margin:10px 0">'+rc+'</p><div class="row"><button class="pri" id="aOk">I have saved it</button></div>');$("aOk").onclick=function(){enter(u)}})})};return}
+ ab('<label>User</label><select id="lU">'+S.users.map(function(u){return '<option value="'+u.id+'">'+esc(u.name)+(u.role==="admin"?" (Owner)":u.pos?" ("+esc(u.pos)+")":"")+'</option>'}).join("")+'</select><label>Password</label><input id="lP" type="password"><div class="row" style="justify-content:space-between"><span><button id="lF" class="sm">Forgot owner password?</button> <button id="lS" class="sm">Sign up</button></span><button class="pri" id="lGo">Sign in</button></div>');
+ var go=function(){var u=S.users.find(function(x){return x.id===+$("lU").value});H(u.salt,$("lP").value).then(function(h){if(h===u.hash)enter(u);else toast("Wrong password.",1)})};
+ $("lGo").onclick=go;$("lP").addEventListener("keydown",function(e){if(e.key==="Enter")go()});$("lP").focus();$("lS").onclick=function(){signup()};
+ $("lF").onclick=function(){ab('<label>Recovery code</label><input id="rC"><label>New admin password (6+ characters)</label><input id="rP" type="password"><div class="row"><button id="rB">Back</button><button class="pri" id="rG">Reset password</button></div>');$("rB").onclick=gate;$("rG").onclick=function(){var ad=S.users.find(function(u){return u.role==="admin"}),p=$("rP").value;if(p.length<6)return toast("Use 6 or more characters.",1);H(S.rs||"",$("rC").value.trim().toUpperCase()).then(function(r){if(!S.rh||r!==S.rh)return toast("Recovery code is not correct.",1);var s=rnd(8);H(s,p).then(function(h){ad.salt=s;ad.hash=h;save();enter(ad)})})}}}
+$("bOut").onclick=gate;
+function invList(){var a=(S.inv||[]).filter(function(i){return !i.used});return a.length?'<div style="margin:10px 0">'+a.map(function(i){return '<div class="lg" style="grid-template-columns:150px 1fr 110px"><b style="font:600 16px monospace;letter-spacing:1px">'+i.code+'</b><span>For '+esc(i.role)+' · created '+fd(i.d)+'</span><button class="sm" data-iv="'+i.code+'">Cancel code</button></div>'}).join("")+'</div>':'<div class="note" style="margin:8px 0">No unused invite codes.</div>'}
+document.addEventListener("click",function(e){var t=e.target.closest("button");if(!t)return;
+ if(t.id==="iGen"){var c=rnd(8),r=$("iR").value;S.inv=S.inv||[];S.inv.push({code:c,role:r,d:today()});lg(null,"Invite code","Created for "+r);save();stf();toast("Code "+c+" created for "+r+". Give it to them.")}
+ else if(t.dataset.iv){S.inv=(S.inv||[]).filter(function(i){return i.code!==t.dataset.iv});save();stf()}});
+function signup(){var first=!S.users.length;
+ ab('<p class="note">'+(first?"First time setup: create the owner login.":"Create your login. Staff, cashier and other roles need a code from the owner.")+'</p><label>Full name</label><input id="uN"><label>Phone number</label><input id="uT" inputmode="tel" maxlength="10"><label>Position</label><select id="uR"><option>Owner (self)</option><option>Staff</option><option>Cashier</option><option>Manager</option><option>Technician</option><option>Other</option></select><div id="uCw"><label>Invite code (from the owner)</label><input id="uC" autocomplete="off"></div><label>Password (owner 6+, others 4+ characters)</label><input id="uP" type="password"><label>Repeat password</label><input id="uQ" type="password"><div class="row">'+(first?"":'<button id="uB">Back to sign in</button>')+'<button class="pri" id="uGo">Create account</button></div>');
+ var R=$("uR"),sync=function(){$("uCw").hidden=R.value==="Owner (self)"};R.value=first?"Owner (self)":"Staff";R.onchange=sync;sync();if(!first)$("uB").onclick=gate;
+ $("uGo").onclick=function(){var n=$("uN").value.trim(),ph=$("uT").value.replace(/\D/g,""),pos=R.value,own=pos==="Owner (self)",p=$("uP").value;
+  if(n.length<2||ph.length!==10)return toast("Enter your full name and a 10-digit phone number.",1);
+  if(p.length<(own?6:4)||p!==$("uQ").value)return toast("Type the same password twice ("+(own?6:4)+"+ characters).",1);
+  if(S.users.some(function(u){return u.phone===ph}))return toast("This phone number is already registered.",1);
+  var iv=null;if(own){if(S.users.length)return toast("An owner already exists. Choose another position and use the owner's invite code.",1)}
+  else{var c=$("uC").value.trim().toUpperCase();iv=(S.inv||[]).find(function(i){return !i.used&&i.code===c});if(!iv)return toast("Invite code is not valid or was already used.",1);if(iv.role!==pos)return toast("This code is for the position: "+iv.role+".",1)}
+  var s=rnd(8);H(s,p).then(function(h){var u={id:S.seq++,name:n,phone:ph,pos:own?"Owner":pos,role:own?"admin":"staff",salt:s,hash:h};S.users.push(u);if(iv){iv.used=1;iv.uid=u.id}
+   if(!own){save();enter(u);lg(null,"Sign up",n+" ("+pos+")");save();return}
+   var rc=rnd(12),r2=rnd(8);H(r2,rc).then(function(r){S.rs=r2;S.rh=r;save();ab('<p><b>Recovery code</b>: write it down. It is shown only once and is the only way to reset a forgotten owner password.</p><p style="font:600 22px monospace;letter-spacing:2px;margin:10px 0">'+rc+'</p><div class="row"><button class="pri" id="aOk">I have saved it</button></div>');$("aOk").onclick=function(){enter(u)}})})}}
+function ask(m,f){$("cfT").textContent=m;$("cfDlg").showModal();$("cfYes").onclick=function(){$("cfDlg").close();f()};$("cfNo").onclick=function(){$("cfDlg").close()}}
+var idle=null;function bump(){clearTimeout(idle);if(cur)idle=setTimeout(function(){if(cur){gate();toast("Locked after 5 minutes without activity.")}},3e5)}
+["click","keydown","mousemove","touchstart"].forEach(function(v){document.addEventListener(v,bump,{passive:true})});
+var cc=0,cx=0;
+function cd(){var e=(+$("cO").value||0)+cc-cx,v=$("cC").value,d=v===""?null:(+v)-e;$("cE").textContent=rs(e);$("cD").textContent=d===null?"—":(d===0?"Matched":(d>0?"+":"−")+rs(Math.abs(d)));$("cD").className=d?"neg":d===0?"pos":""}
+function cls(){var t=today(),onl=0,ex=0;cc=0;S.jobs.forEach(function(j){j.pays.forEach(function(p){if(p.d===t){if(p.m==="Online")onl+=p.a;else cc+=p.a}})});S.exp.forEach(function(e){if(e.d===t)ex+=e.a});cx=ex;
+ var ks=Object.keys(S.close).sort(),pv=ks.filter(function(k){return k<t}).pop(),c=S.close[t],op=c?c.open:(pv?S.close[pv].counted:0);
+ var rows=ks.slice(-10).reverse().map(function(k){var r=S.close[k];return '<div class="lg" style="grid-template-columns:90px 1fr 110px 120px 110px"><span>'+fd(k)+'</span><span>'+esc(r.by)+(r.note?" · "+esc(r.note):"")+'</span><span>Exp '+rs(r.exp)+'</span><span>Counted '+rs(r.counted)+'</span><b class="'+(r.diff?"neg":"pos")+'">'+(r.diff?(r.diff>0?"+":"−")+rs(Math.abs(r.diff)):"Matched")+'</b></div>'}).join("");
+ $("tab-cls").innerHTML='<section class="panel"><h2>Close the day: '+fd(t)+'</h2><div class="stats" style="margin-bottom:12px"><div class="stat"><b>'+rs(cc)+'</b><span>Cash received today</span></div><div class="stat"><b>'+rs(onl)+'</b><span>Online received (match with UPI or bank)</span></div><div class="stat"><b>'+rs(ex)+'</b><span>Cash paid out today</span></div><div class="stat"><b id="cE"></b><span>Expected cash in drawer</span></div><div class="stat"><b id="cD"></b><span>Difference</span></div></div><div class="grid"><div><label for="cO">Opening cash (₹)</label><input id="cO" type="number" value="'+op+'"></div><div><label for="cC">Counted cash now (₹)</label><input id="cC" type="number" value="'+(c?c.counted:"")+'"></div><div style="grid-column:span 2"><label for="cN">Note about any difference</label><input id="cN" value="'+esc(c?c.note:"")+'"></div></div><div class="row" style="justify-content:flex-start"><button class="pri" id="cSave">Save day close</button></div></section><section class="panel"><h2>Cash paid out today (paper, ink, tea, anything)</h2><div class="bar"><input id="xL" placeholder="What for?" style="width:220px"><input id="xA" type="number" min="0" placeholder="₹" style="width:110px"><button id="xAdd">Add</button></div></section><section class="panel"><h2>Recent closings</h2>'+(rows||'<div class="empty">No closings yet.</div>')+'</section>';cd()}
+document.addEventListener("input",function(e){if(e.target.id==="cO"||e.target.id==="cC")cd()});
+document.addEventListener("click",function(e){var t=e.target.closest("button");if(!t)return;
+ if(t.id==="cSave"){var v=$("cC").value;if(v==="")return toast("Enter the cash you counted.",1);var o=+$("cO").value||0,x=o+cc-cx,k=+v;S.close[today()]={open:o,exp:x,counted:k,diff:k-x,by:cur?cur.name:"",note:$("cN").value.trim(),t:Date.now()};lg(null,"Day close","Counted "+rs(k)+", expected "+rs(x)+(k===x?" (matched)":" (difference "+rs(k-x)+")"));save();cls();if(k===x)toast("Day closed. Cash matches.");else notify("Cash difference:",rs(Math.abs(k-x))+(k>x?" extra":" short"))}
+ else if(t.id==="xAdd"){var a=+$("xA").value,l=$("xL").value.trim();if(!(a>0)||!l)return toast("Enter what it was for and the amount.",1);S.exp.push({id:S.seq++,d:today(),l:l,a:a});lg(null,"Cash paid out",l+" "+rs(a));save();cls();toast("Added.")}});
+var curRc=null;
+function nextR(){S.rseq=(S.rseq||0)+1;return "CR-"+String(S.rseq).padStart(4,"0")}
+function rcHtml(js,st){var sh=S.shop||{},f=js[0],tot=0,pd=0,du=0,multi=js.length>1||st,hr='<hr style="border:0;border-top:1px dashed #000">';
+ var rows=js.map(function(j){var a=st?due(j):(live(j)?j.amt:0);tot+=a;pd+=live(j)?paid(j):0;du+=due(j);return '<tr><td style="padding:3px 0">'+esc(j.type)+(j.qty>1?" ×"+j.qty:"")+(j.bill?'<br><small>'+esc(j.bill)+(j.bno?" #"+esc(j.bno):"")+'</small>':"")+(multi?'<br><small>'+fd(j.date)+' · '+esc(j.rno)+'</small>':"")+'</td><td style="text-align:right;vertical-align:top;padding:3px 0">'+rr(a)+'</td></tr>'}).join("");
+ var pays=multi?"":f.pays.map(function(p){return '<div>Paid '+fd(p.d)+' ('+esc(p.m)+') '+rr(p.a)+'</div>'}).join("");
+ return '<div style="width:300px;max-width:100%;margin:auto;font:13px/1.45 Arial,sans-serif;color:#000;background:#fff;padding:10px"><div style="text-align:center">'+(sh.logo?'<img src="'+sh.logo+'" style="max-height:50px;max-width:200px;display:block;margin:0 auto 4px">':"")+'<b style="font-size:17px">'+esc(sh.name||"Cyber Cafe")+'</b>'+(sh.addr?'<div>'+esc(sh.addr)+'</div>':"")+(sh.ph?'<div>Phone: '+esc(sh.ph)+'</div>':"")+(sh.gst?'<div>GSTIN: '+esc(sh.gst)+'</div>':"")+'<div style="margin-top:6px;font-weight:700;letter-spacing:1px">'+(st?"STATEMENT OF DUES":"RECEIPT")+'</div></div>'+hr+'<div>'+(multi?"":"No: <b>"+esc(f.rno)+"</b><br>")+"Date: "+fd(multi?today():f.date)+'<br>Customer: '+esc(f.name)+(f.phone?'<br>Phone: '+esc(f.phone):"")+(!multi&&f.by?'<br>Served by: '+esc(f.by):"")+'</div>'+hr+'<table style="width:100%;border-collapse:collapse">'+rows+'</table>'+hr+'<table style="width:100%"><tr><td>'+(st?"Total due":"Total")+'</td><td style="text-align:right"><b>'+rr(tot)+'</b></td></tr>'+(st?"":'<tr><td>Paid</td><td style="text-align:right">'+rr(pd)+'</td></tr><tr><td>Balance due</td><td style="text-align:right"><b>'+rr(du)+'</b></td></tr>')+'</table>'+(pays?'<div style="margin-top:6px;font-size:12px">'+pays+'</div>':"")+(!multi&&!live(f)?'<div style="margin-top:6px"><b>'+STAT[f.status].toUpperCase()+'</b></div>':"")+hr+'<div style="text-align:center">'+esc(sh.foot||"Thank you! Visit again.")+'</div></div>'}
+function waText(js,st){var sh=S.shop||{},f=js[0],tot=0,pd=0,L=[sh.name||"Cyber Cafe",(st?"Statement of dues":"Receipt "+f.rno)+" - "+fd(st||js.length>1?today():f.date),"Customer: "+f.name];js.forEach(function(j){var a=st?due(j):(live(j)?j.amt:0);tot+=a;pd+=paid(j);L.push(j.type+(j.qty>1?" x"+j.qty:"")+(st?" ("+fd(j.date)+")":"")+": "+rr(a))});L.push((st?"Total due: ":"Total: ")+rr(tot));if(!st){L.push("Paid: "+rr(pd));L.push("Balance due: "+rr(Math.max(0,tot-pd)))}L.push(sh.foot||"Thank you! Visit again.");return L.join("\n")}
+function openRc(js,st){curRc={js:js,st:st,html:rcHtml(js,st)};$("rcBody").innerHTML=curRc.html;$("rcW").hidden=(js[0].phone||"").replace(/\D/g,"").slice(-10).length!==10;$("rcDlg").showModal()}
+function rlog(a){lg(curRc.js[0],"Receipt",a+" "+(curRc.st?"statement":curRc.js[0].rno));save()}
+document.addEventListener("click",function(e){var t=e.target.closest("button");if(!t)return;
+ if(t.dataset.rc){var rj=S.jobs.find(function(x){return x.id===+t.dataset.rc});if(rj)openRc([rj])}
+ else if(t.dataset.stm){var k=t.dataset.stm.toLowerCase(),a=S.jobs.filter(function(j){return due(j)>0&&(j.phone||j.name||"").trim().toLowerCase()===k});if(!a.length)return toast("No dues for this customer.");openRc(a,1)}
+ else if(t.id==="rcX")$("rcDlg").close();
+ else if(t.id==="rcP"){rlog("Printed");$("pgs").textContent=curRc.a4?"@page{size:A4;margin:12mm}":"";$("rcPrint").innerHTML=curRc.html;try{window.print()}catch(x){toast("Printing is blocked here. Use Download.",1)}}
+ else if(t.id==="rcD"){rlog("Downloaded");download("receipt-"+(curRc.fn||(curRc.st?"statement-"+today():curRc.js[0].rno))+".html",'<!doctype html><meta charset="utf-8"><title>Receipt</title><body style="margin:16px;background:#fff">'+curRc.html+'</body>',"text/html")}
+ else if(t.id==="rcW"){rlog("Sent on WhatsApp");var an=document.createElement("a");an.href="https://wa.me/91"+curRc.js[0].phone.replace(/\D/g,"").slice(-10)+"?text="+encodeURIComponent(curRc.wa||waText(curRc.js,curRc.st));an.target="_blank";an.rel="noopener";document.body.appendChild(an);an.click();an.remove()}
+ else if(t.id==="bShopX"){var s=S.shop||{};$("shN").value=s.name||"";$("shA").value=s.addr||"";$("shP").value=s.ph||"";$("shG").value=s.gst||"";$("shF").value=s.foot||"";$("shDlg").showModal()}
+ else if(t.id==="shOk"){S.shop={name:$("shN").value.trim(),addr:$("shA").value.trim(),ph:$("shP").value.trim(),gst:$("shG").value.trim(),foot:$("shF").value.trim()};save();$("shDlg").close();toast("Shop details saved.")}
+ else if(t.id==="shNo")$("shDlg").close()});
+document.addEventListener("click",function(e){var m=$("menu");if(e.target.closest("#bMenu")){m.hidden=!m.hidden;$("bMenu").setAttribute("aria-expanded",String(!m.hidden))}else if(!m.hidden&&(e.target.closest("#menu button")||!e.target.closest("#menu"))){m.hidden=true;$("bMenu").setAttribute("aria-expanded","false")}});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")$("menu").hidden=true});
+function dayOpen(){if(S.open[today()])return true;openDay();toast("Start the day first: enter opening cash and online balance.",1);return false}
+function cl(r){return r.cc!==undefined?[r.cc,r.co||0]:[r.counted||0,0]}
+function openDay(){var t=today(),ks=Object.keys(S.close).sort().filter(function(k){return k<t}),pv=S.close[ks.pop()],pc=pv?cl(pv)[0]:0,po=pv?cl(pv)[1]:0;$("opC").value=pc;$("opO").value=po;$("opH").textContent=pv?"Yesterday's closing: cash "+rs(pc)+", online "+rs(po)+". Count again and enter what you really have.":"Enter the money you are starting the day with.";window._pv=[pc,po,!!pv];if(!$("opDlg").open)$("opDlg").showModal()}
+$("opDlg").addEventListener("cancel",function(e){e.preventDefault()});
+function dayCalc(t){var o=S.open[t]||{cash:0,online:0},r={cashIn:0,onlIn:0,cCash:0,cOnl:0,exp:0,c2o:0,o2c:0};
+ S.jobs.forEach(function(j){j.pays.forEach(function(p){if(p.d===t){if(p.m==="Online")r.onlIn+=p.a;else r.cashIn+=p.a}});if(j.date===t&&live(j)&&j.cost){if((j.cf||(/withdraw|aeps/i.test(j.type)?"Cash":"Online"))==="Cash")r.cCash+=j.cost;else if(j.cf!=="Stock")r.cOnl+=j.cost}});
+ S.exp.forEach(function(e){if(e.d===t)r.exp+=e.a});S.xf.forEach(function(x){if(x.d===t){if(x.k==="c2o")r.c2o+=x.a;else r.o2c+=x.a}});
+ r.oc=o.cash;r.oo=o.online;r.eCash=o.cash+r.cashIn-r.cCash-r.exp-r.c2o+r.o2c;r.eOnl=o.online+r.onlIn-r.cOnl+r.c2o-r.o2c;return r}
+function cd(){var r=window._dc;[["kC","dC",r.eCash],["kO","dO",r.eOnl]].forEach(function(a){var v=$(a[0]).value,e=$(a[1]);if(v===""){e.textContent="—";e.className="";return}var d=(+v)-a[2];e.textContent=d===0?"Matched":(d>0?"+":"−")+rs(Math.abs(d));e.className=d?"neg":"pos"})}
+function cls(){var t=today();if(!S.open[t]){$("tab-cls").innerHTML='<section class="panel"><h2>The day has not started</h2><p>Enter the opening cash and online balance first.</p><button class="pri" id="opNow">Start the day</button></section>';return}
+ var r=dayCalc(t);window._dc=r;var ks=Object.keys(S.close).sort(),line=function(l,a,b,s){return '<tr><td>'+l+'</td><td class="n">'+(s&&a>0?"−":"")+rs(a)+'</td><td class="n">'+(s&&b>0?"−":"")+rs(b)+'</td></tr>'};
+ var rows=ks.slice(-10).reverse().map(function(k){var x=S.close[k],d=function(v){return v?'<b class="neg">'+(v>0?"+":"−")+rs(Math.abs(v))+'</b>':'<b class="pos">Matched</b>'};return x.cc!==undefined?'<div class="lg" style="grid-template-columns:90px 1fr 190px 190px"><span>'+fd(k)+'</span><span>'+esc(x.by)+(x.note?" · "+esc(x.note):"")+'</span><span>Cash '+rs(x.cc)+' '+d(x.dC)+'</span><span>Online '+rs(x.co)+' '+d(x.dO)+'</span></div>':'<div class="lg" style="grid-template-columns:90px 1fr 190px 190px"><span>'+fd(k)+'</span><span>'+esc(x.by)+'</span><span>Cash '+rs(x.counted)+' '+d(x.diff)+'</span><span></span></div>'}).join("");
+ $("tab-cls").innerHTML='<section class="panel"><h2>Close the day: '+fd(t)+'</h2><div class="wrap"><table style="min-width:420px"><thead><tr><th></th><th class="n">Cash</th><th class="n">Online</th></tr></thead><tbody>'+line("Opening balance (entered at start of day)",r.oc,r.oo)+line("+ Received from customers",r.cashIn,r.onlIn)+line("− My costs paid (from job entries)",r.cCash,r.cOnl,1)+line("− Cash paid out (expenses)",r.exp,0,1)+line("± Moved between cash and online",r.o2c-r.c2o,r.c2o-r.o2c)+'<tr><td><b>Should have now</b></td><td class="n"><b>'+rs(r.eCash)+'</b></td><td class="n"><b>'+rs(r.eOnl)+'</b></td></tr><tr><td>Counted now (enter)</td><td class="n"><input id="kC" type="number" step="any" style="width:130px" value="'+(S.close[t]&&S.close[t].cc!==undefined?S.close[t].cc:"")+'"></td><td class="n"><input id="kO" type="number" step="any" style="width:130px" value="'+(S.close[t]&&S.close[t].co!==undefined?S.close[t].co:"")+'"></td></tr><tr><td>Difference</td><td class="n"><b id="dC"></b></td><td class="n"><b id="dO"></b></td></tr></tbody></table></div><div style="margin-top:10px"><label for="kN">Note about any difference</label><input id="kN" value="'+esc(S.close[t]?S.close[t].note:"")+'"></div><div class="row" style="justify-content:flex-start"><button class="pri" id="kS">Save day close</button></div></section>'+
+ '<section class="panel"><h2>Moved money between cash and online (bank deposit or withdrawal)</h2><div class="bar"><select id="xK" style="width:auto"><option value="c2o">Cash → online (deposited)</option><option value="o2c">Online → cash (withdrawn)</option></select><input id="xFA" type="number" min="0" placeholder="₹" style="width:110px"><button id="xfAdd">Add</button></div></section><section class="panel"><h2>Cash paid out today (paper, ink, tea, anything)</h2><div class="bar"><input id="xL" placeholder="What for?" style="width:220px"><input id="xA" type="number" min="0" placeholder="₹" style="width:110px"><button id="xAdd">Add</button></div></section><section class="panel"><h2>Recent closings</h2>'+(rows||'<div class="empty">No closings yet.</div>')+'</section>';cd()}
+document.addEventListener("input",function(e){if(e.target.id==="kC"||e.target.id==="kO")cd()});
+document.addEventListener("click",function(e){var t=e.target.closest("button");if(!t)return;
+ if(t.id==="opNow")openDay();
+ else if(t.id==="opOut"){$("opDlg").close();gate()}
+ else if(t.id==="opOk"){var c=$("opC").value,o=$("opO").value;if(c===""||o==="")return toast("Enter both cash and online balance.",1);var pv=window._pv||[0,0,false],cc2=+c,oo=+o;S.open[today()]={cash:cc2,online:oo,by:cur?cur.name:"",t:Date.now()};if(pv[2]&&(cc2!==pv[0]||oo!==pv[1])){lg(null,"Opening mismatch","Yesterday closed cash "+rr(pv[0])+", online "+rr(pv[1])+"; opened with cash "+rr(cc2)+", online "+rr(oo));notify("Opening differs from yesterday:","cash "+rr(cc2-pv[0])+", online "+rr(oo-pv[1]))}else lg(null,"Day opened","Cash "+rr(cc2)+", online "+rr(oo));save();$("opDlg").close();render();if(tab==="cls")cls();toast("Day started. You can enter customers now.")}
+ else if(t.id==="kS"){var r=window._dc,vc=$("kC").value,vo=$("kO").value;if(vc===""||vo==="")return toast("Enter both the counted cash and the online balance.",1);var c2=+vc,o2=+vo,tt=today();S.close[tt]={cc:c2,co:o2,eC:r.eCash,eO:r.eOnl,dC:c2-r.eCash,dO:o2-r.eOnl,by:cur?cur.name:"",note:$("kN").value.trim(),t:Date.now()};lg(null,"Day close","Cash "+rr(c2)+" (should be "+rr(r.eCash)+"), online "+rr(o2)+" (should be "+rr(r.eOnl)+")");save();cls();if(c2===r.eCash&&o2===r.eOnl)toast("Day closed. Everything matches.");else notify("Difference found:","cash "+rr(c2-r.eCash)+", online "+rr(o2-r.eOnl))}
+ else if(t.id==="xfAdd"){var a=+$("xFA").value;if(!(a>0))return toast("Enter the amount moved.",1);S.xf.push({id:S.seq++,d:today(),k:$("xK").value,a:a});lg(null,"Money moved",($("xK").value==="c2o"?"Cash to online ":"Online to cash ")+rr(a));save();cls()}});
+var L={th:"",ac:"#cf5a00",sz:100,ff:"poppins"},ACC=[["Saffron","#cf5a00"],["Teal","#0f766e"],["Blue","#1d4ed8"],["Indigo","#4338ca"],["Purple","#7e22ce"],["Rose","#be123c"],["Green","#15803d"],["Slate","#334155"]],
+ THS={light:["Light",""],dark:["Dark",""],warm:["Warm paper","--bg:#f6efe3;--card:#fffaf1;--ink:#2d2418;--mute:#7a6a55;--line:#e3d6bf"],mint:["Mint","--bg:#eef7f3;--card:#ffffff;--ink:#12302a;--mute:#5a7a71;--line:#cfe5dc"],midnight:["Midnight","--bg:#0b1220;--card:#111a2e;--ink:#e5ecf8;--mute:#8da0bf;--line:#223252"]},
+ FF={poppins:['Poppins (stylish)','Poppins,"Segoe UI",system-ui,sans-serif'],system:['System','system-ui,"Segoe UI",Roboto,Arial,sans-serif'],serif:['Serif','Georgia,"Times New Roman",serif'],verdana:['Verdana (easy to read)','Verdana,Geneva,sans-serif']};
+function hx(h){return[1,3,5].map(function(i){return parseInt(h.substr(i,2),16)})}
+function mx(h,c,a){var r=hx(h),k=hx(c);return "#"+r.map(function(v,i){return Math.round(v+(k[i]-v)*a).toString(16).padStart(2,"0")}).join("")}
+function lm(h){var r=hx(h).map(function(v){v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*r[0]+.7152*r[1]+.0722*r[2]}
+function applyLook(){var r=document.documentElement,th=L.th||(r.dataset.theme==="dark"?"dark":"light"),dk=th==="dark"||th==="midnight";
+ r.dataset.theme=dk?"dark":"light";window.__th=r.dataset.theme;
+ ["--bg","--card","--ink","--mute","--line"].forEach(function(v){r.style.removeProperty(v)});
+ (THS[th][1]||"").split(";").forEach(function(p){if(p){var q=p.split(":");r.style.setProperty(q[0],q[1])}});
+ var b=L.ac,p=dk?mx(b,"#ffffff",.35):b;r.style.setProperty("--pri",p);r.style.setProperty("--priH",dk?mx(b,"#ffffff",.5):mx(b,"#000000",.15));r.style.setProperty("--onpri",lm(p)>.4?"#1a1208":"#ffffff");
+ document.body.style.zoom=L.sz/100;document.body.style.fontFamily=(FF[L.ff]||FF.poppins)[1];
+ try{localStorage.setItem("crafty.look",JSON.stringify(L));localStorage.setItem("crafty.theme",window.__th)}catch(e){}}
+function loadLook(){try{var s=JSON.parse(localStorage.getItem("crafty.look")||"null");if(s)L=Object.assign(L,s)}catch(e){}if(!THS[L.th])L.th="";applyLook()}
+function setTh(t){L.th=t;S.theme=(t==="dark"||t==="midnight")?"dark":"light";applyLook();save()}
+function lookUI(){var c=L.th||document.documentElement.dataset.theme;$("lkBody").innerHTML='<h3>Theme</h3><div class="sw">'+Object.keys(THS).map(function(k){return '<button class="swb'+(c===k?" on":"")+'" data-th="'+k+'">'+THS[k][0]+'</button>'}).join("")+'</div><h3>Accent colour</h3><div class="sw">'+ACC.map(function(a){return '<button class="dot'+(L.ac===a[1]?" on":"")+'" data-ac="'+a[1]+'" title="'+a[0]+'" aria-label="'+a[0]+'" style="background:'+a[1]+'"></button>'}).join("")+'<label class="cu">Custom <input type="color" id="lkC" value="'+L.ac+'"></label></div><h3>Text size: <span id="lkV">'+L.sz+'%</span></h3><input type="range" id="lkS" min="85" max="150" step="5" value="'+L.sz+'"><h3>Font</h3><select id="lkF">'+Object.keys(FF).map(function(k){return '<option value="'+k+'"'+(L.ff===k?" selected":"")+'>'+FF[k][0]+'</option>'}).join("")+'</select><div class="row" style="justify-content:space-between"><button id="lkR">Reset to default</button><button class="pri" id="lkX">Done</button></div>'}
+document.addEventListener("click",function(e){var t=e.target.closest("button");if(!t)return;
+ if(t.id==="bLook"){lookUI();$("lkDlg").showModal()}
+ else if(t.dataset.th){setTh(t.dataset.th);lookUI()}
+ else if(t.dataset.ac){L.ac=t.dataset.ac;applyLook();lookUI()}
+ else if(t.id==="lkR"){L={th:"light",ac:"#cf5a00",sz:100,ff:"poppins"};setTh("light");lookUI()}
+ else if(t.id==="lkX")$("lkDlg").close()});
+document.addEventListener("input",function(e){if(e.target.id==="lkS"){L.sz=+e.target.value;$("lkV").textContent=L.sz+"%";applyLook()}else if(e.target.id==="lkC"){L.ac=e.target.value;applyLook()}});
+document.addEventListener("change",function(e){if(e.target.id==="lkF"){L.ff=e.target.value;applyLook()}});
+var costTouched=false,cfT=false,IV=null;
+function isXf(t){return /withdraw|aeps|online payment/i.test(t||"")}
+function cfDef(t){return /withdraw|aeps/i.test(t||"")?"Cash":"Online"}
+function xfCost(){if(editId||costTouched)return;$("fCost").value=isXf($("fType").value)?$("fAmt").value:""}
+var _ap=applyPrice;applyPrice=function(){_ap();xfCost()};
+$("fType").addEventListener("change",xfCost);$("fAmt").addEventListener("input",xfCost);$("fCost").addEventListener("input",function(){costTouched=true});$("fCF").addEventListener("change",function(){cfT=true});
+function nIV(){return{n:"",p:"",a:"",d:today(),x:"",m:"Cash",pd:"",nt:"",pt:0,it:[{p:"",q:1,r:"",c:""}]}}
+function sIV(){if(!$("vN")||!IV)return;var I=IV;I.n=$("vN").value;I.p=$("vP").value;I.a=$("vA").value;I.d=$("vD").value;I.x=$("vX").value;I.m=$("vM").value;I.pd=$("vPd").value;I.nt=$("vNt").value;I.it=I.it.map(function(_,i){return{p:$("vp"+i).value,q:+$("vq"+i).value||0,r:$("vr"+i).value,c:$("vc"+i).value}})}
+function vTot(){var s=0;IV.it.forEach(function(x){s+=(+x.q||0)*(+x.r||0)});return[s,Math.max(0,s-(+IV.x||0))]}
+function vcalc(){sIV();var t=vTot();IV.it.forEach(function(x,i){$("va"+i).textContent=rs((+x.q||0)*(+x.r||0))});if(!IV.pt){IV.pd=t[1];$("vPd").value=t[1]}$("vT").textContent=rs(t[1]);$("vB").textContent=rs(Math.max(0,t[1]-(+$("vPd").value||0)))}
+function invt(){if(!IV)IV=nIV();var I=IV,rows=I.it.map(function(x,i){return '<tr><td><input id="vp'+i+'" value="'+esc(x.p)+'" placeholder="Product / description" style="min-width:240px"></td><td><input id="vq'+i+'" type="number" min="0" step="any" value="'+x.q+'" style="width:80px"></td><td><input id="vr'+i+'" type="number" min="0" step="any" value="'+esc(x.r)+'" style="width:110px"></td><td><input id="vc'+i+'" type="number" min="0" step="any" value="'+esc(x.c)+'" style="width:120px"></td><td class="n"><b id="va'+i+'"></b></td><td>'+(I.it.length>1?'<button class="sm" data-vrm="'+i+'">Remove</button>':"")+'</td></tr>'}).join(""),
+ L2=(S.invs||[]).slice().reverse().slice(0,40).map(function(v){var j=S.jobs.find(function(x){return x.id===v.jid});return '<tr><td>'+esc(v.no)+'</td><td>'+fd(v.date)+'</td><td>'+esc(v.name)+'</td><td class="n">'+rs(v.total)+'</td><td class="n">'+rs(j?due(j):0)+'</td><td>'+esc(v.mode)+'</td><td><button class="sm" data-vw="'+v.id+'">View / print</button> <button class="sm adm" data-ved="'+v.id+'">Edit</button> <button class="sm adm" data-vdl="'+v.id+'">Delete</button></td></tr>'}).join("");
+ $("tab-inv").innerHTML='<section class="panel"><h2>'+(I.ed?"Edit invoice":"New invoice (product sale)")+'</h2><div class="grid"><div><label for="vN">Customer name</label><input id="vN" value="'+esc(I.n)+'"></div><div><label for="vP">Phone</label><input id="vP" value="'+esc(I.p)+'"></div><div><label for="vD">Date</label><input id="vD" type="date" value="'+I.d+'"></div><div style="grid-column:span 2"><label for="vA">Customer address</label><input id="vA" value="'+esc(I.a)+'"></div></div><div class="wrap" style="margin-top:10px"><table style="min-width:760px"><thead><tr><th>Product / description</th><th>Qty</th><th>Rate (₹)</th><th>My cost price (optional)</th><th class="n">Amount</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div><button class="sm" id="vAdd">+ Add item</button><div class="grid" style="margin-top:12px"><div><label for="vX">Discount (₹)</label><input id="vX" type="number" min="0" step="any" value="'+esc(I.x)+'"></div><div><label for="vM">Payment mode</label><select id="vM"><option'+(I.m==="Cash"?" selected":"")+'>Cash</option><option'+(I.m==="Online"?" selected":"")+'>Online</option></select></div><div><label for="vPd">Amount paid (₹)</label><input id="vPd" type="number" min="0" step="any" value="'+esc(I.pd)+'"></div><div style="grid-column:span 2"><label for="vNt">Note</label><input id="vNt" value="'+esc(I.nt)+'"></div></div><div class="stats" style="margin:12px 0"><div class="stat"><b id="vT"></b><span>Invoice total</span></div><div class="stat"><b id="vB"></b><span>Balance due</span></div></div><div class="note" style="margin-bottom:8px">Cash sales add to your cash and online sales add to your online balance. Nothing is deducted from the other one.</div><button class="pri" id="vSave">Save invoice &amp; print</button>'+(I.ed?' <button id="vCan">Cancel edit</button>':"")+'</section><section class="panel"><h2>Invoices</h2><div class="wrap"><table style="min-width:640px"><thead><tr><th>No</th><th>Date</th><th>Customer</th><th class="n">Total</th><th class="n">Due</th><th>Mode</th><th></th></tr></thead><tbody>'+(L2||'<tr><td colspan="7" class="empty">No invoices yet.</td></tr>')+'</tbody></table></div></section>';vcalc()}
+document.addEventListener("input",function(e){if(IV&&e.target.closest&&e.target.closest("#tab-inv")){if(e.target.id==="vPd")IV.pt=1;vcalc()}});
+function invHtml(v){var sh=S.shop||{},j=S.jobs.find(function(x){return x.id===v.jid}),pd=j?paid(j):v.total,du=j?due(j):0,sub=0,rows=v.items.map(function(it,i){var a=it.q*it.r;sub+=a;return '<tr><td>'+(i+1)+'</td><td>'+esc(it.p)+'</td><td class="r">'+it.q+'</td><td class="r">'+rr(it.r)+'</td><td class="r">'+rr(a)+'</td></tr>'}).join(""),R='style="text-align:right"';
+ return '<div class="ivx" style="width:100%;max-width:780px;margin:auto;font:13px/1.5 Arial,sans-serif;color:#000;background:#fff;padding:20px;box-sizing:border-box"><style>.ivx table.t{width:100%;border-collapse:collapse;margin:12px 0}.ivx .t td,.ivx .t th{border:1px solid #888;padding:6px 8px;text-align:left}.ivx .t th{background:#eee}.ivx .r{text-align:right!important}</style><div style="display:flex;justify-content:space-between;gap:16px;border-bottom:2px solid #000;padding-bottom:10px"><div>'+(sh.logo?'<img src="'+sh.logo+'" style="max-height:64px;max-width:220px;display:block;margin-bottom:6px">':"")+'<div style="font-size:22px;font-weight:700">'+esc(sh.name||"Cyber Cafe")+'</div>'+(sh.addr?'<div>'+esc(sh.addr)+'</div>':"")+(sh.ph?'<div>Phone: '+esc(sh.ph)+'</div>':"")+(sh.gst?'<div>GSTIN: '+esc(sh.gst)+'</div>':"")+(sh.em?'<div>Email: '+esc(sh.em)+'</div>':"")+(sh.web?'<div>'+esc(sh.web)+'</div>':"")+'</div><div style="text-align:right"><div style="font-size:24px;font-weight:700;letter-spacing:2px">INVOICE</div><div>No: <b>'+esc(v.no)+'</b></div><div>Date: '+fd(v.date)+'</div></div></div><div style="margin:12px 0"><b>Bill to</b><br>'+esc(v.name)+(v.addr?'<br>'+esc(v.addr):"")+(v.phone?'<br>Phone: '+esc(v.phone):"")+'</div><table class="t"><thead><tr><th style="width:40px">#</th><th>Product / description</th><th class="r" style="width:70px">Qty</th><th class="r" style="width:110px">Rate</th><th class="r" style="width:120px">Amount</th></tr></thead><tbody>'+rows+'</tbody></table><table style="margin-left:auto;min-width:270px"><tr><td>Subtotal</td><td '+R+'>'+rr(sub)+'</td></tr>'+(v.disc?'<tr><td>Discount</td><td '+R+'>−'+rr(v.disc)+'</td></tr>':"")+'<tr><td><b>Total</b></td><td '+R+'><b>'+rr(v.total)+'</b></td></tr><tr><td>Paid ('+esc(v.mode)+')</td><td '+R+'>'+rr(pd)+'</td></tr><tr><td><b>Balance due</b></td><td '+R+'><b>'+rr(du)+'</b></td></tr></table><div style="margin-top:10px"><b>Payment mode:</b> '+esc(v.mode)+(v.note?'<br><b>Note:</b> '+esc(v.note):"")+'</div><div style="display:flex;justify-content:space-between;margin-top:50px"><div style="border-top:1px solid #000;padding-top:4px;min-width:180px">Customer signature</div><div style="border-top:1px solid #000;padding-top:4px;min-width:180px;text-align:right">Authorised signatory</div></div><div style="text-align:center;margin-top:18px;font-size:12px">'+esc(sh.foot||"Thank you for your business!")+'</div>'+socHtml(sh)+'</div>'}
+function openInv(id){var v=(S.invs||[]).find(function(x){return x.id===id});if(!v)return;var j=S.jobs.find(function(x){return x.id===v.jid})||{id:0,name:v.name,phone:v.phone,rno:v.no},sh=S.shop||{},L=[sh.name||"Cyber Cafe","Invoice "+v.no+" - "+fd(v.date),"Customer: "+v.name];v.items.forEach(function(it){L.push(it.p+" x"+it.q+": "+rr(it.q*it.r))});if(v.disc)L.push("Discount: "+rr(v.disc));L.push("Total: "+rr(v.total),"Payment mode: "+v.mode);curRc={js:[j],st:0,a4:1,fn:v.no,html:invHtml(v),wa:L.join("\n")};$("rcBody").innerHTML=curRc.html;$("rcW").hidden=(v.phone||"").replace(/\D/g,"").slice(-10).length!==10;$("rcDlg").showModal()}
+document.addEventListener("click",function(e){var t=e.target.closest("button");if(!t)return;
+ if(t.id==="vAdd"){sIV();IV.it.push({p:"",q:1,r:"",c:""});invt()}
+ else if(t.dataset.vrm){sIV();IV.it.splice(+t.dataset.vrm,1);invt()}
+ else if(t.dataset.vw)openInv(+t.dataset.vw);
+ else if(t.id==="vSave"){sIV();var I=IV,its=I.it.filter(function(x){return x.p.trim()&&(+x.q)>0&&(+x.r)>0});if(!its.length)return toast("Add at least one product with quantity and rate.",1);if(!dayOpen())return;
+  var tt=vTot(),total=tt[1],pd=Math.max(0,+I.pd||0),name=I.n.trim();if(!name){S.wseq=(S.wseq||0)+1;name="Walk-in W-"+String(S.wseq).padStart(4,"0")}
+  if(I.ed){if(!isOwn())return;var ov=(S.invs||[]).find(function(x){return x.id===I.ed}),oj=ov&&S.jobs.find(function(x){return x.id===ov.jid});if(ov){var cst=its.reduce(function(a,x){return a+(+x.c||0)*x.q},0),dd=I.d||today(),df=pd-(oj?paid(oj):0);Object.assign(ov,{date:dd,name:name,phone:I.p.trim(),addr:I.a.trim(),items:its.map(function(x){return{p:x.p.trim(),q:+x.q,r:+x.r,c:+x.c||0}}),disc:+I.x||0,total:total,mode:I.m,note:I.nt.trim()});if(oj){Object.assign(oj,{date:dd,name:name,phone:I.p.trim(),amt:total,mode:I.m,cost:cst});if(df)oj.pays.push({d:today(),a:df,m:I.m})}lg(oj,"Invoice edited",ov.no+" · total "+rr(total)+", paid "+rr(pd));save();IV=nIV();render();openInv(ov.id);return}}
+  S.iseq=(S.iseq||0)+1;var no="INV-"+String(S.iseq).padStart(4,"0"),date=I.d||today(),cost=its.reduce(function(a,x){return a+(+x.c||0)*x.q},0),jid=S.seq++,vid=S.seq++;
+  var j={id:jid,date:date,type:"Product sale",name:name,phone:I.p.trim(),aad:"",qty:1,amt:total,mode:I.m,status:"done",note:"Invoice "+no,pays:pd?[{d:date,a:pd,m:I.m}]:[],rno:nextR(),by:cur?cur.name:"",uid:cur?cur.id:0,cost:cost,cf:"Stock",inv:vid};
+  S.jobs.push(j);S.invs=S.invs||[];S.invs.push({id:vid,no:no,date:date,name:name,phone:I.p.trim(),addr:I.a.trim(),items:its.map(function(x){return{p:x.p.trim(),q:+x.q,r:+x.r,c:+x.c||0}}),disc:+I.x||0,total:total,mode:I.m,note:I.nt.trim(),jid:jid,by:cur?cur.name:""});
+  lg(j,"Invoice",no+" · "+rr(total)+", paid "+rr(pd)+" ("+I.m+")");save();IV=nIV();render();openInv(vid)}});
+function isOwn(){if(cur&&cur.role==="admin")return true;toast("Only the owner can do this.",1);return false}
+function socHtml(sh){var a=[];if(sh.fb)a.push("Facebook: "+esc(sh.fb));if(sh.ig)a.push("Instagram: "+esc(sh.ig));if(sh.yt)a.push("YouTube: "+esc(sh.yt));if(sh.wa)a.push("WhatsApp: "+esc(sh.wa));if(sh.map)a.push('Location: <a href="'+esc(sh.map)+'" style="color:#000">'+esc(sh.map)+'</a>');return a.length?'<div style="text-align:center;margin-top:6px;font-size:11px;color:#333">'+a.join(" &nbsp;·&nbsp; ")+'</div>':""}
+function acPrev(){$("acLP").innerHTML=window._logo?'<img src="'+window._logo+'" style="max-height:60px;max-width:200px">':'<span class="note">No logo yet</span>'}
+$("acL").addEventListener("change",function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var k=Math.min(1,320/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext("2d").drawImage(im,0,0,c.width,c.height);window._logo=c.toDataURL(f.type==="image/jpeg"?"image/jpeg":"image/png",.9);acPrev()};im.onerror=function(){toast("Could not read that image.",1)};im.src=r.result};r.readAsDataURL(f)});
+document.addEventListener("click",function(e){var t=e.target.closest("button");if(!t)return;
+ if(t.id==="bShop"){if(!isOwn())return;var s=S.shop||{};[["acN","name"],["acP","ph"],["acE","em"],["acA","addr"],["acG","gst"],["acW","web"],["acF","fb"],["acI","ig"],["acY","yt"],["acWa","wa"],["acM","map"],["acFt","foot"]].forEach(function(a){$(a[0]).value=s[a[1]]||""});$("acOn").value=cur.name;$("acOp").value=cur.phone||"";window._logo=s.logo||"";acPrev();$("acDlg").showModal()}
+ else if(t.id==="acLR"){window._logo="";$("acL").value="";acPrev()}
+ else if(t.id==="acNo")$("acDlg").close();
+ else if(t.id==="acOk"){if(!isOwn())return;var on=$("acOn").value.trim(),op=$("acOp").value.replace(/\D/g,"");if(on.length<2||op.length!==10)return toast("Enter your name and a 10-digit phone number.",1);if(S.users.some(function(u){return u.id!==cur.id&&u.phone===op}))return toast("That phone number belongs to another user.",1);
+  S.shop={name:$("acN").value.trim(),ph:$("acP").value.trim(),em:$("acE").value.trim(),addr:$("acA").value.trim(),gst:$("acG").value.trim(),web:$("acW").value.trim(),fb:$("acF").value.trim(),ig:$("acI").value.trim(),yt:$("acY").value.trim(),wa:$("acWa").value.trim(),map:$("acM").value.trim(),foot:$("acFt").value.trim(),logo:window._logo||""};cur.name=on;cur.phone=op;$("who").textContent=on+" · Owner";lg(null,"Account","Shop profile updated");save();$("acDlg").close();toast("Account saved. Invoices will use these details.")}
+ else if(t.id==="vCan"){IV=nIV();invt()}
+ else if(t.dataset.ved){if(!isOwn())return;var v=(S.invs||[]).find(function(x){return x.id===+t.dataset.ved}),j=v&&S.jobs.find(function(x){return x.id===v.jid});if(!v)return;IV={n:v.name,p:v.phone,a:v.addr,d:v.date,x:v.disc||"",m:v.mode,pd:j?paid(j):v.total,nt:v.note||"",pt:1,ed:v.id,it:v.items.map(function(i){return{p:i.p,q:i.q,r:i.r,c:i.c||""}})};invt();window.scrollTo({top:0,behavior:"smooth"});toast("Editing "+v.no+". Save to update it.")}
+ else if(t.dataset.vdl){if(!isOwn())return;if(t.dataset.arm){var v2=(S.invs||[]).find(function(x){return x.id===+t.dataset.vdl});if(v2){S.invs=S.invs.filter(function(x){return x.id!==v2.id});S.jobs=S.jobs.filter(function(x){return x.id!==v2.jid});lg(null,"Invoice deleted",v2.no+" "+rr(v2.total))}save();render();toast("Invoice deleted.")}else{t.dataset.arm=1;t.textContent="Sure?";setTimeout(function(){t.dataset.arm="";t.textContent="Delete"},3000)}}});
+function stf(){var z={j:0,b:0,p:0,d:0,pr:0},m={0:Object.assign({u:{name:"Old entries (before logins)",role:""}},z)};S.users.forEach(function(u){m[u.id]=Object.assign({u:u},z)});
+ S.jobs.forEach(function(j){var s=m[j.uid]||m[0];s.j++;if(live(j)){s.b+=j.amt;s.d+=due(j);s.pr+=paid(j)-(j.cost||0);s.p+=paid(j)}});
+ $("tab-stf").innerHTML='<section class="panel"><h2>Team</h2><div class="bar"><select id="iR" style="width:auto"><option>Staff</option><option>Cashier</option><option>Manager</option><option>Technician</option><option>Other</option></select><button class="pri" id="iGen">Generate invite code</button><span class="note">Give the code to the person. It works once.</span></div>'+invList()+'<div class="wrap"><table style="min-width:760px"><thead><tr><th>Name</th><th>Role</th><th class="n">Jobs</th><th class="n">Billed</th><th class="n">Collected</th><th class="n">Due</th><th class="n">Profit</th><th></th></tr></thead><tbody>'+Object.keys(m).filter(function(k){return k!=="0"||m[0].j}).map(function(k){var s=m[k],u=s.u;return '<tr><td>'+esc(u.name)+(u.phone?'<br><small style="color:var(--mute)">'+esc(u.phone)+'</small>':"")+'</td><td>'+(u.role==="admin"?"Owner":u.pos||(u.role?"Staff":""))+'</td><td class="n">'+s.j+'</td><td class="n">'+rs(s.b)+'</td><td class="n">'+rs(s.p)+'</td><td class="n">'+rs(s.d)+'</td><td class="n">'+rs(s.pr)+'</td><td>'+(u.role?'<button class="sm" data-vs="'+esc(u.name)+'">View jobs</button> <button class="sm" data-rp="'+u.id+'">Set password</button>'+(u.role==="admin"?"":' <button class="sm" data-ru="'+u.id+'">Remove</button>'):"")+'</td></tr>'}).join("")+'</tbody></table></div><div class="note">Profit = collected − my cost, on jobs each person entered. Staff cannot see this tab, profit, history, backups or delete jobs.</div></section>'}
+document.addEventListener("click",function(e){var t=e.target.closest("button");if(!t)return;
+ if(t.id==="sAdd"){var n=$("sN").value.trim(),p=$("sP").value;if(!n||p.length<4)return toast("Enter a name and a password of 4+ characters.",1);if(S.users.some(function(u){return u.name.toLowerCase()===n.toLowerCase()}))return toast("That name is already used.",1);var s=rnd(8);H(s,p).then(function(h){S.users.push({id:S.seq++,name:n,role:"staff",salt:s,hash:h});lg(null,"Staff added",n);save();stf();toast("Staff added. Give them the password.")})}
+ else if(t.dataset.vs){filter="all";$("range").value="all";$("q").value=t.dataset.vs;showTab("ledger");render()}
+ else if(t.dataset.rp){pwId=+t.dataset.rp;$("pwV").value="";$("pwDlg").showModal()}
+ else if(t.dataset.ru){if(t.dataset.arm){var uu=S.users.find(function(u){return u.id===+t.dataset.ru});S.users=S.users.filter(function(u){return u.id!==+t.dataset.ru});lg(null,"Staff removed",uu?uu.name:"");save();stf()}else{t.dataset.arm=1;t.textContent="Sure?";setTimeout(function(){t.dataset.arm="";t.textContent="Remove"},3000)}}
+ else if(t.id==="pwNo")$("pwDlg").close();
+ else if(t.id==="pwOk"){var u=S.users.find(function(x){return x.id===pwId}),p=$("pwV").value;if(!u||p.length<(u.role==="admin"?6:4))return toast("Password is too short.",1);var s=rnd(8);H(s,p).then(function(h){u.salt=s;u.hash=h;lg(null,"Password changed",u.name);save();$("pwDlg").close();toast("Password updated.")})}});
+function applyHide(){document.body.classList.toggle("hide",hide);$("bEye").innerHTML=(hide?EX:EY)+"<span>"+(hide?"Show money":"Hide money")+"</span>";$("bEye").title=hide?"Show money":"Hide money";render()}
+load();S.log=S.log||[];S.types=S.types||[];S.exp=S.exp||[];S.users=S.users||[];S.close=S.close||{};S.open=S.open||{};S.xf=S.xf||[];S.jobs.forEach(function(j){j.pays=j.pays||[];if(!j.rno)j.rno=nextR();if(!j.name){S.wseq=(S.wseq||0)+1;j.name="Walk-in W-"+String(S.wseq).padStart(4,"0")}});drawTypes();reset();window.__th=window.__th||S.theme||"light";document.documentElement.dataset.theme=window.__th;loadLook();hide=!!S.hide;$("bEye").onclick=function(){hide=!hide;S.hide=hide;save();applyHide()};render();showTab("ledger");applyHide();var sid=0;try{sid=+sessionStorage.getItem("crafty.sess")}catch(e){}var su=S.users.find(function(u){return u.id===sid});if(su)enter(su);else gate();
+var pend=S.jobs.filter(function(j){return due(j)>0}),prog=S.jobs.filter(function(j){return j.status==="progress"});
+if(false)setTimeout(function(){toast("Pending: "+pend.length+" job(s) with dues, "+prog.length+" in progress.",pend.length>0)},400);
+})();
+</script>
+</body>
+</html>
